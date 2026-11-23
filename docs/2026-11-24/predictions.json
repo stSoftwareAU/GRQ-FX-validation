@@ -1,7 +1,7 @@
 {
   "date": "2026-11-24",
-  "timestamp": "2026-11-23T18:06:09.166Z",
-  "totalPredictions": 25,
+  "timestamp": "2026-11-23T18:06:09.630Z",
+  "totalPredictions": 26,
   "complete": false,
   "results": [
     {
@@ -800,6 +800,38 @@
           "days": 365,
           "predictedRate": 3546.706639430831,
           "predictedChangePercent": 1.818842190156917
+        }
+      ],
+      "predictionDate": "2026-11-24T00:00:00.000Z"
+    },
+    {
+      "pair": "USDDKK",
+      "currentRate": 6.8142,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 6.719848329060016,
+          "predictedChangePercent": -1.3846331328693522
+        },
+        {
+          "days": 90,
+          "predictedRate": 6.326817657594913,
+          "predictedChangePercent": -7.152451386884544
+        },
+        {
+          "days": 180,
+          "predictedRate": 6.251472147914744,
+          "predictedChangePercent": -8.2581645987094
+        },
+        {
+          "days": 270,
+          "predictedRate": 6.050072030206057,
+          "predictedChangePercent": -11.213759058934903
+        },
+        {
+          "days": 365,
+          "predictedRate": 5.934885360004591,
+          "predictedChangePercent": -12.904150743967138
         }
       ],
       "predictionDate": "2026-11-24T00:00:00.000Z"
