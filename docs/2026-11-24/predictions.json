@@ -1,7 +1,7 @@
 {
   "date": "2026-11-24",
-  "timestamp": "2026-11-23T18:06:04.629Z",
-  "totalPredictions": 14,
+  "timestamp": "2026-11-23T18:06:04.826Z",
+  "totalPredictions": 15,
   "complete": false,
   "results": [
     {
@@ -448,6 +448,38 @@
           "days": 365,
           "predictedRate": 1.0158429650615073,
           "predictedChangePercent": -7.372757813302893
+        }
+      ],
+      "predictionDate": "2026-11-24T00:00:00.000Z"
+    },
+    {
+      "pair": "GBPCNY",
+      "currentRate": 8.7382,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 8.699209583740288,
+          "predictedChangePercent": -0.44620649858910016
+        },
+        {
+          "days": 90,
+          "predictedRate": 8.775271204286542,
+          "predictedChangePercent": 0.4242430281584497
+        },
+        {
+          "days": 180,
+          "predictedRate": 8.709238977612372,
+          "predictedChangePercent": -0.3314300701246175
+        },
+        {
+          "days": 270,
+          "predictedRate": 8.963718004145976,
+          "predictedChangePercent": 2.580829051131538
+        },
+        {
+          "days": 365,
+          "predictedRate": 10.599092371588652,
+          "predictedChangePercent": 21.2960606485163
         }
       ],
       "predictionDate": "2026-11-24T00:00:00.000Z"
