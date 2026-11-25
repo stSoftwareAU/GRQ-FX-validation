@@ -1,7 +1,7 @@
 {
   "date": "2026-11-25",
-  "timestamp": "2026-11-25T02:41:53.262Z",
-  "totalPredictions": 3,
+  "timestamp": "2026-11-25T02:41:53.395Z",
+  "totalPredictions": 4,
   "complete": false,
   "results": [
     {
@@ -96,6 +96,38 @@
           "days": 365,
           "predictedRate": 0.6793891244671999,
           "predictedChangePercent": 11.704887284972038
+        }
+      ],
+      "predictionDate": "2026-11-25T00:00:00.000Z"
+    },
+    {
+      "pair": "AUDGBP",
+      "currentRate": 0.50848,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 0.5123124074185639,
+          "predictedChangePercent": 0.7536987528642025
+        },
+        {
+          "days": 90,
+          "predictedRate": 0.5071594755448045,
+          "predictedChangePercent": -0.2597003727178223
+        },
+        {
+          "days": 180,
+          "predictedRate": 0.5073564123107581,
+          "predictedChangePercent": -0.22096988853876304
+        },
+        {
+          "days": 270,
+          "predictedRate": 0.5167239336585444,
+          "predictedChangePercent": 1.6212896590906922
+        },
+        {
+          "days": 365,
+          "predictedRate": 0.5495588947607126,
+          "predictedChangePercent": 8.078763129466756
         }
       ],
       "predictionDate": "2026-11-25T00:00:00.000Z"
