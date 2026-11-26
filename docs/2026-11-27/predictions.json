@@ -1,7 +1,7 @@
 {
   "date": "2026-11-27",
-  "timestamp": "2026-11-26T18:57:52.544Z",
-  "totalPredictions": 13,
+  "timestamp": "2026-11-26T18:57:52.669Z",
+  "totalPredictions": 14,
   "complete": false,
   "results": [
     {
@@ -416,6 +416,38 @@
           "days": 365,
           "predictedRate": 199.7759695313732,
           "predictedChangePercent": 14.399570252174987
+        }
+      ],
+      "predictionDate": "2026-11-27T00:00:00.000Z"
+    },
+    {
+      "pair": "EURUSD",
+      "currentRate": 1.0971,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 1.1000775782857901,
+          "predictedChangePercent": 0.2714044559101335
+        },
+        {
+          "days": 90,
+          "predictedRate": 1.0905674305778708,
+          "predictedChangePercent": -0.5954397431527856
+        },
+        {
+          "days": 180,
+          "predictedRate": 2.129319267170045,
+          "predictedChangePercent": 94.0861605295821
+        },
+        {
+          "days": 270,
+          "predictedRate": 1.7555557983971226,
+          "predictedChangePercent": 60.01784690521581
+        },
+        {
+          "days": 365,
+          "predictedRate": 0.9901850802626958,
+          "predictedChangePercent": -9.745230128274923
         }
       ],
       "predictionDate": "2026-11-27T00:00:00.000Z"
