@@ -1,7 +1,7 @@
 {
   "date": "2026-11-27",
-  "timestamp": "2026-11-26T18:57:50.703Z",
-  "totalPredictions": 1,
+  "timestamp": "2026-11-26T18:57:51.121Z",
+  "totalPredictions": 2,
   "complete": false,
   "results": [
     {
@@ -32,6 +32,38 @@
           "days": 365,
           "predictedRate": 1.0847513423673116,
           "predictedChangePercent": 15.185862591300317
+        }
+      ],
+      "predictionDate": "2026-11-27T00:00:00.000Z"
+    },
+    {
+      "pair": "AUDCNY",
+      "currentRate": 4.42674,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 4.592336229579831,
+          "predictedChangePercent": 3.7408167089061397
+        },
+        {
+          "days": 90,
+          "predictedRate": 4.422209725298831,
+          "predictedChangePercent": -0.10233884757560709
+        },
+        {
+          "days": 180,
+          "predictedRate": 4.419397896360552,
+          "predictedChangePercent": -0.16585802733948582
+        },
+        {
+          "days": 270,
+          "predictedRate": 4.5593526131878015,
+          "predictedChangePercent": 2.995717236336497
+        },
+        {
+          "days": 365,
+          "predictedRate": 5.02696285301241,
+          "predictedChangePercent": 13.559026575141312
         }
       ],
       "predictionDate": "2026-11-27T00:00:00.000Z"
