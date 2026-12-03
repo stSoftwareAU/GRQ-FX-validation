@@ -1,7 +1,7 @@
 {
   "date": "2026-12-04",
-  "timestamp": "2026-12-03T15:53:08.751Z",
-  "totalPredictions": 24,
+  "timestamp": "2026-12-03T15:53:08.927Z",
+  "totalPredictions": 25,
   "complete": false,
   "results": [
     {
@@ -768,6 +768,38 @@
           "days": 365,
           "predictedRate": 8.217626528496039,
           "predictedChangePercent": 23.36926179997054
+        }
+      ],
+      "predictionDate": "2026-12-04T00:00:00.000Z"
+    },
+    {
+      "pair": "USDCOP",
+      "currentRate": 3462.65,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 3396.956746603721,
+          "predictedChangePercent": -1.8971958874353176
+        },
+        {
+          "days": 90,
+          "predictedRate": 3072.1342769457733,
+          "predictedChangePercent": -11.277943859593861
+        },
+        {
+          "days": 180,
+          "predictedRate": 2893.207168788211,
+          "predictedChangePercent": -16.445289914134804
+        },
+        {
+          "days": 270,
+          "predictedRate": 2974.918458737643,
+          "predictedChangePercent": -14.085499292806292
+        },
+        {
+          "days": 365,
+          "predictedRate": 3462.65,
+          "predictedChangePercent": 0
         }
       ],
       "predictionDate": "2026-12-04T00:00:00.000Z"
