@@ -1,7 +1,7 @@
 {
   "date": "2026-12-03",
-  "timestamp": "2026-12-03T06:58:53.311Z",
-  "totalPredictions": 21,
+  "timestamp": "2026-12-03T06:58:53.431Z",
+  "totalPredictions": 22,
   "complete": false,
   "results": [
     {
@@ -672,6 +672,38 @@
           "days": 365,
           "predictedRate": 1.3977621452058113,
           "predictedChangePercent": -2.0557672758873773
+        }
+      ],
+      "predictionDate": "2026-12-03T00:00:00.000Z"
+    },
+    {
+      "pair": "USDCHF",
+      "currentRate": 0.8469,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 0.8413802442611125,
+          "predictedChangePercent": -0.6517600352919477
+        },
+        {
+          "days": 90,
+          "predictedRate": 0.8336058456242905,
+          "predictedChangePercent": -1.5697431072983214
+        },
+        {
+          "days": 180,
+          "predictedRate": 0.8006627462152308,
+          "predictedChangePercent": -5.459588355740837
+        },
+        {
+          "days": 270,
+          "predictedRate": 0.7873480298259695,
+          "predictedChangePercent": -7.0317593782064645
+        },
+        {
+          "days": 365,
+          "predictedRate": 0.7984168901808748,
+          "predictedChangePercent": -5.724773859856563
         }
       ],
       "predictionDate": "2026-12-03T00:00:00.000Z"
