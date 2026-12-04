@@ -1,7 +1,7 @@
 {
   "date": "2026-12-05",
-  "timestamp": "2026-12-04T15:06:23.414Z",
-  "totalPredictions": 44,
+  "timestamp": "2026-12-04T15:06:23.489Z",
+  "totalPredictions": 45,
   "complete": false,
   "results": [
     {
@@ -1408,6 +1408,38 @@
           "days": 365,
           "predictedRate": 3.7519031951649886,
           "predictedChangePercent": -0.002580086220977572
+        }
+      ],
+      "predictionDate": "2026-12-05T00:00:00.000Z"
+    },
+    {
+      "pair": "USDSEK",
+      "currentRate": 10.35,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 10.149687806085689,
+          "predictedChangePercent": -1.9353835160802875
+        },
+        {
+          "days": 90,
+          "predictedRate": 9.855380844992538,
+          "predictedChangePercent": -4.778929033888509
+        },
+        {
+          "days": 180,
+          "predictedRate": 8.996288818289155,
+          "predictedChangePercent": -13.079335088993657
+        },
+        {
+          "days": 270,
+          "predictedRate": 8.665406130657656,
+          "predictedChangePercent": -16.27626926900815
+        },
+        {
+          "days": 365,
+          "predictedRate": 8.573023698894508,
+          "predictedChangePercent": -17.1688531507777
         }
       ],
       "predictionDate": "2026-12-05T00:00:00.000Z"
