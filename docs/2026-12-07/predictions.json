@@ -1,7 +1,7 @@
 {
   "date": "2026-12-07",
-  "timestamp": "2026-12-06T17:59:09.457Z",
-  "totalPredictions": 10,
+  "timestamp": "2026-12-06T17:59:09.631Z",
+  "totalPredictions": 11,
   "complete": false,
   "results": [
     {
@@ -320,6 +320,38 @@
           "days": 365,
           "predictedRate": 0.5469460074444545,
           "predictedChangePercent": 1.099077161636683
+        }
+      ],
+      "predictionDate": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "pair": "CADJPY",
+      "currentRate": 112.89869000000002,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 112.7936120981646,
+          "predictedChangePercent": -0.09307273789928429
+        },
+        {
+          "days": 90,
+          "predictedRate": 114.38369980431952,
+          "predictedChangePercent": 1.3153472412474534
+        },
+        {
+          "days": 180,
+          "predictedRate": 93.40685874514168,
+          "predictedChangePercent": -17.264887001663475
+        },
+        {
+          "days": 270,
+          "predictedRate": 94.38282906001524,
+          "predictedChangePercent": -16.400421422059694
+        },
+        {
+          "days": 365,
+          "predictedRate": 100.81291998311927,
+          "predictedChangePercent": -10.704969222300752
         }
       ],
       "predictionDate": "2026-12-07T00:00:00.000Z"
