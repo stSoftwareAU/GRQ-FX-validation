@@ -1,7 +1,7 @@
 {
   "date": "2026-12-07",
-  "timestamp": "2026-12-06T17:59:14.382Z",
-  "totalPredictions": 49,
+  "timestamp": "2026-12-06T17:59:14.543Z",
+  "totalPredictions": 50,
   "complete": false,
   "results": [
     {
@@ -1568,6 +1568,38 @@
           "days": 365,
           "predictedRate": 30.62462237154441,
           "predictedChangePercent": -7.31046497716582
+        }
+      ],
+      "predictionDate": "2026-12-07T00:00:00.000Z"
+    },
+    {
+      "pair": "USDVND",
+      "currentRate": 26073,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 26090.177178960967,
+          "predictedChangePercent": 0.0658810990716968
+        },
+        {
+          "days": 90,
+          "predictedRate": 26400.349858574067,
+          "predictedChangePercent": 1.2555128238947115
+        },
+        {
+          "days": 180,
+          "predictedRate": 26250.815900168913,
+          "predictedChangePercent": 0.6819924832927191
+        },
+        {
+          "days": 270,
+          "predictedRate": 26095.735110964437,
+          "predictedChangePercent": 0.08719790957862836
+        },
+        {
+          "days": 365,
+          "predictedRate": 28811.799744126452,
+          "predictedChangePercent": 10.504352180901504
         }
       ],
       "predictionDate": "2026-12-07T00:00:00.000Z"
