@@ -1,7 +1,7 @@
 {
   "date": "2026-12-08",
-  "timestamp": "2026-12-07T18:46:42.295Z",
-  "totalPredictions": 2,
+  "timestamp": "2026-12-07T18:46:42.409Z",
+  "totalPredictions": 3,
   "complete": false,
   "results": [
     {
@@ -64,6 +64,38 @@
           "days": 365,
           "predictedRate": 5.135569982864063,
           "predictedChangePercent": 16.93702229330659
+        }
+      ],
+      "predictionDate": "2026-12-08T00:00:00.000Z"
+    },
+    {
+      "pair": "AUDEUR",
+      "currentRate": 0.60816,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 0.6111500834125421,
+          "predictedChangePercent": 0.49166065057583863
+        },
+        {
+          "days": 90,
+          "predictedRate": 0.58286052982345,
+          "predictedChangePercent": -4.160002331055983
+        },
+        {
+          "days": 180,
+          "predictedRate": 0.6034895020243662,
+          "predictedChangePercent": -0.7679719112789071
+        },
+        {
+          "days": 270,
+          "predictedRate": 0.6113145322113465,
+          "predictedChangePercent": 0.518701034488702
+        },
+        {
+          "days": 365,
+          "predictedRate": 0.7075657271172335,
+          "predictedChangePercent": 16.34532476934251
         }
       ],
       "predictionDate": "2026-12-08T00:00:00.000Z"
