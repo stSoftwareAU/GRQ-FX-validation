@@ -1,7 +1,7 @@
 {
   "date": "2026-12-08",
-  "timestamp": "2026-12-07T18:46:48.790Z",
-  "totalPredictions": 48,
+  "timestamp": "2026-12-07T18:46:48.951Z",
+  "totalPredictions": 49,
   "complete": false,
   "results": [
     {
@@ -1536,6 +1536,38 @@
           "days": 365,
           "predictedRate": 68.62590912932002,
           "predictedChangePercent": 34.659884796084995
+        }
+      ],
+      "predictionDate": "2026-12-08T00:00:00.000Z"
+    },
+    {
+      "pair": "USDTWD",
+      "currentRate": 33.04,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 33.083479980742986,
+          "predictedChangePercent": 0.13159800467007293
+        },
+        {
+          "days": 90,
+          "predictedRate": 33.040001152715014,
+          "predictedChangePercent": 0.0000034888469002680735
+        },
+        {
+          "days": 180,
+          "predictedRate": 33.10225424261312,
+          "predictedChangePercent": 0.1884208311535234
+        },
+        {
+          "days": 270,
+          "predictedRate": 31.037376465298063,
+          "predictedChangePercent": -6.061209245465909
+        },
+        {
+          "days": 365,
+          "predictedRate": 30.413446931839886,
+          "predictedChangePercent": -7.949615823729158
         }
       ],
       "predictionDate": "2026-12-08T00:00:00.000Z"
