@@ -1,7 +1,7 @@
 {
   "date": "2026-12-09",
-  "timestamp": "2026-12-08T14:20:38.895Z",
-  "totalPredictions": 7,
+  "timestamp": "2026-12-08T14:20:39.086Z",
+  "totalPredictions": 8,
   "complete": false,
   "results": [
     {
@@ -224,6 +224,38 @@
           "days": 365,
           "predictedRate": 1.1300085248844083,
           "predictedChangePercent": 5.926051508207646
+        }
+      ],
+      "predictionDate": "2026-12-09T00:00:00.000Z"
+    },
+    {
+      "pair": "CADCNY",
+      "currentRate": 4.67946,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 4.708598309167747,
+          "predictedChangePercent": 0.6226852920581967
+        },
+        {
+          "days": 90,
+          "predictedRate": 4.676998625383021,
+          "predictedChangePercent": -0.052599543899895546
+        },
+        {
+          "days": 180,
+          "predictedRate": 4.685363164535638,
+          "predictedChangePercent": 0.12615055018397572
+        },
+        {
+          "days": 270,
+          "predictedRate": 4.679188575599987,
+          "predictedChangePercent": -0.005800335936466739
+        },
+        {
+          "days": 365,
+          "predictedRate": 5.696188205867751,
+          "predictedChangePercent": 21.727468679457708
         }
       ],
       "predictionDate": "2026-12-09T00:00:00.000Z"
