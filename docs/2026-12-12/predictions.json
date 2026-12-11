@@ -1,7 +1,7 @@
 {
   "date": "2026-12-12",
-  "timestamp": "2026-12-11T13:30:40.492Z",
-  "totalPredictions": 5,
+  "timestamp": "2026-12-11T13:30:40.723Z",
+  "totalPredictions": 6,
   "complete": false,
   "results": [
     {
@@ -160,6 +160,38 @@
           "days": 365,
           "predictedRate": 140.08780281235613,
           "predictedChangePercent": 31.77863289386627
+        }
+      ],
+      "predictionDate": "2026-12-12T00:00:00.000Z"
+    },
+    {
+      "pair": "AUDUSD",
+      "currentRate": 0.6601999999999999,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 0.6462920876980704,
+          "predictedChangePercent": -2.106621069665171
+        },
+        {
+          "days": 90,
+          "predictedRate": 0.6587081738947442,
+          "predictedChangePercent": -0.22596578389210367
+        },
+        {
+          "days": 180,
+          "predictedRate": 0.6475319901146329,
+          "predictedChangePercent": -1.91881397839548
+        },
+        {
+          "days": 270,
+          "predictedRate": 0.749291242850129,
+          "predictedChangePercent": 13.49458389126463
+        },
+        {
+          "days": 365,
+          "predictedRate": 0.8104422943083969,
+          "predictedChangePercent": 22.757087898878677
         }
       ],
       "predictionDate": "2026-12-12T00:00:00.000Z"
