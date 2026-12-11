@@ -1,7 +1,7 @@
 {
   "date": "2026-12-12",
-  "timestamp": "2026-12-11T13:30:45.213Z",
-  "totalPredictions": 35,
+  "timestamp": "2026-12-11T13:30:45.445Z",
+  "totalPredictions": 36,
   "complete": false,
   "results": [
     {
@@ -1120,6 +1120,38 @@
           "days": 365,
           "predictedRate": 409.00608809863866,
           "predictedChangePercent": -12.378995244405699
+        }
+      ],
+      "predictionDate": "2026-12-12T00:00:00.000Z"
+    },
+    {
+      "pair": "USDMXN",
+      "currentRate": 20.005,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 20.00216240769212,
+          "predictedChangePercent": -0.014184415435552615
+        },
+        {
+          "days": 90,
+          "predictedRate": 18.10545157164765,
+          "predictedChangePercent": -9.49536829968682
+        },
+        {
+          "days": 180,
+          "predictedRate": 15.989699086123622,
+          "predictedChangePercent": -20.071486697707464
+        },
+        {
+          "days": 270,
+          "predictedRate": 14.873873819580318,
+          "predictedChangePercent": -25.649218597449043
+        },
+        {
+          "days": 365,
+          "predictedRate": 16.425487880861134,
+          "predictedChangePercent": -17.89308732386335
         }
       ],
       "predictionDate": "2026-12-12T00:00:00.000Z"
