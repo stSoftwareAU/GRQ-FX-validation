@@ -1,7 +1,7 @@
 {
   "date": "2026-12-12",
-  "timestamp": "2026-12-11T13:30:47.168Z",
-  "totalPredictions": 45,
+  "timestamp": "2026-12-11T13:30:47.420Z",
+  "totalPredictions": 46,
   "complete": false,
   "results": [
     {
@@ -1440,6 +1440,38 @@
           "days": 365,
           "predictedRate": 9.171990836511762,
           "predictedChangePercent": -12.560266585521122
+        }
+      ],
+      "predictionDate": "2026-12-12T00:00:00.000Z"
+    },
+    {
+      "pair": "USDSGD",
+      "currentRate": 1.2973,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 1.2973,
+          "predictedChangePercent": 0
+        },
+        {
+          "days": 90,
+          "predictedRate": 1.2918811459003303,
+          "predictedChangePercent": -0.4177024666360483
+        },
+        {
+          "days": 180,
+          "predictedRate": 1.2896994852314256,
+          "predictedChangePercent": -0.5858717928447043
+        },
+        {
+          "days": 270,
+          "predictedRate": 1.2502900406617625,
+          "predictedChangePercent": -3.6236768163291
+        },
+        {
+          "days": 365,
+          "predictedRate": 1.2706498874933059,
+          "predictedChangePercent": -2.0542752259842834
         }
       ],
       "predictionDate": "2026-12-12T00:00:00.000Z"
