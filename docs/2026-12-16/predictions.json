@@ -1,7 +1,7 @@
 {
   "date": "2026-12-16",
-  "timestamp": "2026-12-16T00:13:18.538Z",
-  "totalPredictions": 23,
+  "timestamp": "2026-12-16T00:13:18.631Z",
+  "totalPredictions": 24,
   "complete": false,
   "results": [
     {
@@ -736,6 +736,38 @@
           "days": 365,
           "predictedRate": 949.2765503402893,
           "predictedChangePercent": -7.993549761057496
+        }
+      ],
+      "predictionDate": "2026-12-16T00:00:00.000Z"
+    },
+    {
+      "pair": "USDCNY",
+      "currentRate": 6.701,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 6.701,
+          "predictedChangePercent": 0
+        },
+        {
+          "days": 90,
+          "predictedRate": 6.703261963262278,
+          "predictedChangePercent": 0.033755607555273286
+        },
+        {
+          "days": 180,
+          "predictedRate": 13.005713617087295,
+          "predictedChangePercent": 94.0861605295821
+        },
+        {
+          "days": 270,
+          "predictedRate": 9.001989616839953,
+          "predictedChangePercent": 34.33800353439716
+        },
+        {
+          "days": 365,
+          "predictedRate": 9.82658208915559,
+          "predictedChangePercent": 46.64351722363214
         }
       ],
       "predictionDate": "2026-12-16T00:00:00.000Z"
