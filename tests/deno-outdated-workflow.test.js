@@ -68,14 +68,15 @@ test("workflow uses pinned commit SHAs for every third-party action", () => {
   }
 });
 
-test("workflow pins denoland/setup-deno to v2.x", () => {
+test("workflow reads the Deno version from .deno-version", () => {
   const wf = loadWorkflow(WORKFLOW);
   const step = wf.jobs.outdated.steps.find(
     (s) => typeof s.uses === "string" &&
       s.uses.startsWith("denoland/setup-deno@"),
   );
   assert.ok(step.with, "setup-deno step must declare a `with:` block");
-  assert.equal(step.with["deno-version"], "v2.x");
+  assert.equal(step.with["deno-version-file"], ".deno-version");
+  assert.ok(!("deno-version" in step.with), "setup-deno must not set deno-version");
 });
 
 test("workflow runs `deno outdated --update --latest`", () => {
