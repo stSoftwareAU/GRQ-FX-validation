@@ -1,7 +1,7 @@
 {
   "date": "2026-12-21",
-  "timestamp": "2026-12-20T13:22:21.974Z",
-  "totalPredictions": 20,
+  "timestamp": "2026-12-20T13:22:22.454Z",
+  "totalPredictions": 21,
   "complete": false,
   "results": [
     {
@@ -640,6 +640,38 @@
           "days": 365,
           "predictedRate": 4.482528506255866,
           "predictedChangePercent": -21.05722753238939
+        }
+      ],
+      "predictionDate": "2026-12-21T00:00:00.000Z"
+    },
+    {
+      "pair": "USDCAD",
+      "currentRate": 1.4423,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 1.4339075500147824,
+          "predictedChangePercent": -0.5818796356664658
+        },
+        {
+          "days": 90,
+          "predictedRate": 1.3121649509928208,
+          "predictedChangePercent": -9.022744852470296
+        },
+        {
+          "days": 180,
+          "predictedRate": 1.2365498824362622,
+          "predictedChangePercent": -14.265417566646162
+        },
+        {
+          "days": 270,
+          "predictedRate": 1.2799087018937665,
+          "predictedChangePercent": -11.259190051045792
+        },
+        {
+          "days": 365,
+          "predictedRate": 1.3625069442858149,
+          "predictedChangePercent": -5.532348035373011
         }
       ],
       "predictionDate": "2026-12-21T00:00:00.000Z"
