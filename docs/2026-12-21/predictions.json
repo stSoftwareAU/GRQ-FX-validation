@@ -1,7 +1,7 @@
 {
   "date": "2026-12-21",
-  "timestamp": "2026-12-20T13:22:19.727Z",
-  "totalPredictions": 15,
+  "timestamp": "2026-12-20T13:22:20.178Z",
+  "totalPredictions": 16,
   "complete": false,
   "results": [
     {
@@ -480,6 +480,38 @@
           "days": 365,
           "predictedRate": 10.399775702797687,
           "predictedChangePercent": 21.44858238184127
+        }
+      ],
+      "predictionDate": "2026-12-21T00:00:00.000Z"
+    },
+    {
+      "pair": "GBPUSD",
+      "currentRate": 1.2771,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 1.3321623589855347,
+          "predictedChangePercent": 4.311515072080091
+        },
+        {
+          "days": 90,
+          "predictedRate": 1.276003481646866,
+          "predictedChangePercent": -0.08586002295310036
+        },
+        {
+          "days": 180,
+          "predictedRate": 1.2741614179684873,
+          "predictedChangePercent": -0.23009803707717563
+        },
+        {
+          "days": 270,
+          "predictedRate": 1.3172350509905606,
+          "predictedChangePercent": 3.1426709725597592
+        },
+        {
+          "days": 365,
+          "predictedRate": 1.5397904377796936,
+          "predictedChangePercent": 20.569292755437623
         }
       ],
       "predictionDate": "2026-12-21T00:00:00.000Z"
