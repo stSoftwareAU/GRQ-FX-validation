@@ -1,7 +1,7 @@
 {
   "date": "2026-12-21",
-  "timestamp": "2026-12-20T13:22:16.602Z",
-  "totalPredictions": 8,
+  "timestamp": "2026-12-20T13:22:17.050Z",
+  "totalPredictions": 9,
   "complete": false,
   "results": [
     {
@@ -256,6 +256,38 @@
           "days": 365,
           "predictedRate": 5.688923353558465,
           "predictedChangePercent": 22.368753571917942
+        }
+      ],
+      "predictionDate": "2026-12-21T00:00:00.000Z"
+    },
+    {
+      "pair": "CADEUR",
+      "currentRate": 0.65011,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 0.6553560519977922,
+          "predictedChangePercent": 0.8069483622452028
+        },
+        {
+          "days": 90,
+          "predictedRate": 0.647122280427535,
+          "predictedChangePercent": -0.45957139137453507
+        },
+        {
+          "days": 180,
+          "predictedRate": 0.6533789278229328,
+          "predictedChangePercent": 0.5028268789793726
+        },
+        {
+          "days": 270,
+          "predictedRate": 0.6709520965793306,
+          "predictedChangePercent": 3.205933854167849
+        },
+        {
+          "days": 365,
+          "predictedRate": 0.6533921369198382,
+          "predictedChangePercent": 0.5048587038867618
         }
       ],
       "predictionDate": "2026-12-21T00:00:00.000Z"
