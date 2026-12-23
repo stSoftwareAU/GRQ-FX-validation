@@ -120,9 +120,13 @@ jobs:
         # Issue #38: Node.js 20 is flagged "EOL soon"; the GitHub-hosted
         # runner force-upgrades to Node 24 from 2026-06-02.
         # setup-node v6 runs on Node 24; pin to Node 22 LTS.
+        # Issue #181: an exact patched release, not a floating line.
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
         with:
-          node-version: "22"
+          node-version: "22.24.0"
+
+      - name: Assert Node.js version
+        run: test "$(node --version)" = "v22.24.0"
 
       - name: Setup Deno
         # denoland/setup-deno@v2

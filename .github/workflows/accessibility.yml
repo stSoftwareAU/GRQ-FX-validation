@@ -64,7 +64,11 @@ jobs:
         # actions/setup-node@v6.4.0
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e
         with:
-          node-version: "22"
+          # Issue #181: an exact patched release, not a floating line.
+          node-version: "22.24.0"
+
+      - name: Assert Node.js version
+        run: test "$(node --version)" = "v22.24.0"
 
       - name: Install pa11y-ci
         # Pin the version so a hijacked latest tag cannot run arbitrary
