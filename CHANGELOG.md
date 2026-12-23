@@ -20,3 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the `scripts/pre-commit` version-bump workflow and the pull request process
   against `Develop` (issue #79).
 - `CHANGELOG.md` — this file, following the Keep a Changelog format (issue #79).
+
+### Security
+
+- CI workflows now run on exact patched Node.js releases (22.24.0 and 26.15.1)
+  and fail if the runner provides any other version (issue #181).

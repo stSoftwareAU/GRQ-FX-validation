@@ -129,10 +129,10 @@ test("ci workflow setup-node step uses a supported LTS Node version (issue #38)"
   // Node.js 20 is flagged "EOL soon": GitHub-hosted runners are scheduled
   // to force-upgrade `node-version: "20"` to Node 24 on 2026-06-02 and
   // remove the node20 runtime on 2026-09-16. The quality job must pin a
-  // current LTS (Node 22 today; Node 24 once it reaches LTS) or
-  // `lts/*` to track LTS automatically.
+  // current LTS line. Issue #181: the exact release within that line is
+  // checked for every workflow in node-version-pin.test.js.
   const wf = loadWorkflow(WORKFLOW);
-  const allowed = new Set(["22", "24", "lts/*"]);
+  const allowed = new Set(["22", "24"]);
   let found = 0;
   for (const job of Object.values(wf.jobs)) {
     for (const step of job.steps ?? []) {
@@ -143,7 +143,7 @@ test("ci workflow setup-node step uses a supported LTS Node version (issue #38)"
         const version = String(step.with?.["node-version"] ?? "").trim();
         found++;
         assert.ok(
-          allowed.has(version),
+          allowed.has(version.split(".")[0]),
           `setup-node must target a supported LTS (one of ${[...allowed].join(", ")}), saw '${version}'`,
         );
       }
