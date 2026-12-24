@@ -116,6 +116,29 @@ If you ever need to bump manually, edit the `VERSION` constant in
 6. Address review feedback; once CI is green and the change is approved it will
    be merged and deployed to GitHub Pages.
 
+## Incident reviews
+
+A significant failure should leave the project stronger, not only repaired. Some
+failures therefore get a short written review as well as a fix.
+
+- **When:** wrong rates, predictions or accuracy figures were published on the
+  dashboard, or the same failure keeps coming back. An isolated bug whose fix
+  and test say it all needs no review.
+- **Contain first.** Correct or withdraw the wrong output, then write the
+  review. A review never holds back a merge or a deployment.
+- **What to write:** what failed and what it reached, a dated timeline, the
+  commits and data dates involved, confirmed causes kept apart from suspected
+  ones, which check missed it, and what worked. Write "unknown" rather than
+  guess.
+- **Blameless.** Describe the check, default or signal that was missing, never a
+  person or an automated agent.
+- **Follow up:** each preventative action gets its own issue and a test that
+  fails without the fix, checked by someone other than its author.
+- **Where:** a comment on the issue for the failure, so it stays easy to find.
+- **Keep it public-safe.** This repository is public. Leave out credentials,
+  host names, account details and anything from a private system. Report a
+  security vulnerability through [`SECURITY.md`](SECURITY.md), not in an issue.
+
 ## Style
 
 - Use **Australian English** spelling in code, comments and documentation
