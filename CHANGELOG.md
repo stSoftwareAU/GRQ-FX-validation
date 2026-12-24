@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `CONTRIBUTING.md` says which failures get a blameless incident review, what it
+  records and how to keep it safe for a public repository.
 - `CONTRIBUTING.md` — toolchain setup (Deno + Node), how to run `./quality.sh`,
   the `scripts/pre-commit` version-bump workflow and the pull request process
   against `Develop` (issue #79).
