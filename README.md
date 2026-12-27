@@ -259,6 +259,8 @@ ShellCheck (`.github/workflows/shellcheck.yml`), actionlint
 (`.github/workflows/semgrep.yml`) and `actions/dependency-review`
 (`.github/workflows/dependency-review.yml`).
 
+The Markdown job installs and runs `markdownlint-cli2`; it does not require Deno.
+
 [actionlint](https://github.com/rhysd/actionlint) lints the workflow YAML
 itself (issue #119) — syntax, invalid `${{ }}` expressions, unknown runner
 labels and ShellCheck findings inside every `run:` block — so a broken

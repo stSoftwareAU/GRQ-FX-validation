@@ -12,7 +12,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { loadWorkflow, workflowPath } from "./_workflow-yaml.js";
+import { loadWorkflow, parseYaml, workflowPath } from "./_workflow-yaml.js";
 
 const WORKFLOW = "markdown-lint.yml";
 const SHA_RE = /^[0-9a-f]{40}$/;
@@ -45,12 +45,10 @@ test("workflow uses pinned commit SHAs for third-party actions", () => {
   const required = [
     "actions/checkout",
     "actions/setup-node",
-    "denoland/setup-deno",
   ];
   for (const action of required) {
     const step = steps.find(
-      (s) =>
-        typeof s.uses === "string" && s.uses.startsWith(`${action}@`),
+      (s) => typeof s.uses === "string" && s.uses.startsWith(`${action}@`),
     );
     assert.ok(step, `expected a step that uses ${action}`);
     const ref = step.uses.split("@")[1];
@@ -62,19 +60,119 @@ test("workflow uses pinned commit SHAs for third-party actions", () => {
   }
 });
 
-test("workflow installs and runs markdownlint-cli2", () => {
-  const wf = loadWorkflow(WORKFLOW);
-  const steps = wf.jobs.markdownlint.steps;
+function assertMarkdownLintSteps(steps) {
   const install = steps.find(
-    (s) => typeof s.run === "string" &&
+    (s) =>
+      typeof s.run === "string" &&
       /npm install -g markdownlint-cli2/.test(s.run),
   );
   assert.ok(install, "expected a step that installs markdownlint-cli2");
+  assert.equal(
+    install.if,
+    undefined,
+    "Markdown lint installation must be unconditional",
+  );
   const run = steps.find(
-    (s) => typeof s.run === "string" &&
+    (s) =>
+      typeof s.run === "string" &&
       /^\s*markdownlint-cli2\b/.test(s.run),
   );
   assert.ok(run, "expected a step that runs markdownlint-cli2");
+  assert.equal(run.if, undefined, "Markdown lint must be unconditional");
+  for (const step of steps) {
+    assert.ok(
+      !step.uses?.startsWith("denoland/setup-deno@"),
+      "Markdown lint must not set up Deno",
+    );
+    assert.ok(
+      !step.run?.includes("worker/deno/mod.ts"),
+      "Markdown lint must not detect or run the absent worker module",
+    );
+  }
+}
+
+test("workflow installs and runs Markdown lint without Deno", () => {
+  assertMarkdownLintSteps(loadWorkflow(WORKFLOW).jobs.markdownlint.steps);
+});
+
+const lintSteps = [
+  { run: "npm install -g markdownlint-cli2@0.23.3" },
+  { run: "markdownlint-cli2" },
+];
+
+test("Markdown workflow validation accepts lint alone", () => {
+  assertMarkdownLintSteps(lintSteps);
+});
+
+test("Markdown workflow validation rejects missing or conditional lint", () => {
+  for (const index of [0, 1]) {
+    assert.throws(
+      () => assertMarkdownLintSteps(lintSteps.filter((_, i) => i !== index)),
+      /expected a step that (installs|runs) markdownlint-cli2/,
+    );
+    assert.throws(
+      () =>
+        assertMarkdownLintSteps(
+          lintSteps.map((step, i) =>
+            i === index ? { ...step, if: "false" } : step
+          ),
+        ),
+      /must be unconditional/,
+    );
+  }
+});
+
+test("Markdown workflow validation rejects the retired worker steps", () => {
+  for (
+    const [step, message] of [
+      [
+        {
+          uses: "denoland/setup-deno@667a34cdef165d8d2b2e98dde39547c9daac7282",
+        },
+        "Markdown lint must not set up Deno",
+      ],
+      [
+        {
+          run:
+            "set -euo pipefail\nif [ -f worker/deno/mod.ts ]; then\n  echo present=true\nfi",
+        },
+        "Markdown lint must not detect or run the absent worker module",
+      ],
+      [
+        { run: "deno run --allow-read worker/deno/mod.ts check-mermaid" },
+        "Markdown lint must not detect or run the absent worker module",
+      ],
+    ]
+  ) {
+    assert.throws(
+      () => assertMarkdownLintSteps([...lintSteps, step]),
+      { message },
+    );
+  }
+});
+
+test("Markdown workflow validation reads block scalars and ignores YAML comments", () => {
+  const wf = parseYaml(`steps:
+  # Removed worker/deno/mod.ts validation.
+  # denoland/setup-deno is no longer needed.
+  - name: Install lint
+    run: |
+      npm install -g markdownlint-cli2@0.23.3
+  - name: Run lint
+    run: |
+      markdownlint-cli2
+`);
+  assertMarkdownLintSteps(wf.steps);
+  const retired = parseYaml(`steps:
+  # An action pin can follow several comments and a step name.
+  # This layout must still be checked.
+  - name: Set up runtime
+    uses: denoland/setup-deno@667a34cdef165d8d2b2e98dde39547c9daac7282
+`);
+  assert.throws(
+    () => assertMarkdownLintSteps([...wf.steps, ...retired.steps]),
+    { message: "Markdown lint must not set up Deno" },
+  );
 });
 
 // Issue #138: an `npm install` in a `run:` step that names no exact
@@ -173,13 +271,14 @@ test("markdown lint workflow runs on PRs into milestone/* branches", () => {
 // Issue #128: actions/checkout writes GITHUB_TOKEN into .git/config as an
 // auth header by default, where any later step in the job can read it and
 // act as the token. The markdownlint job runs `npm install -g
-// markdownlint-cli2` and a Deno script, so third-party code executes after
+// markdownlint-cli2`, so third-party code executes after
 // the checkout; the job never pushes back to the repository and fetches no
 // private submodules, so the credential must not reach disk.
 test("markdownlint checkout does not persist the workflow token (issue #128)", () => {
   const wf = loadWorkflow(WORKFLOW);
   const checkouts = (wf.jobs.markdownlint.steps ?? []).filter(
-    (s) => typeof s?.uses === "string" &&
+    (s) =>
+      typeof s?.uses === "string" &&
       s.uses.startsWith("actions/checkout@"),
   );
   assert.ok(

@@ -1,5 +1,5 @@
 // Version constant - this will be updated by the git hook
-const VERSION = "1.0.110";
+const VERSION = "1.0.111";
 
 // Set page title with version
 document.title = `GRQ FX Validation Dashboard v${VERSION}`;
@@ -726,7 +726,11 @@ class YahooFinanceAPI {
           }
         } catch (error) {
           clearTimeout(timeoutId);
-          console.warn(`Failed to get description with proxy ${i + 1}:`, error);
+          console.warn(
+            "Failed to get description with proxy %s:",
+            i + 1,
+            error,
+          );
           if (i === this.proxies.length - 1) {
             break;
           }
@@ -793,7 +797,9 @@ class YahooFinanceAPI {
         } catch (error) {
           clearTimeout(timeoutId);
           console.warn(
-            `Failed to validate ${fxPair} with proxy ${i + 1}:`,
+            "Failed to validate %s with proxy %s:",
+            fxPair,
+            i + 1,
             error,
           );
           if (i === this.proxies.length - 1) {
@@ -818,16 +824,19 @@ class YahooFinanceAPI {
       `https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?period1=${startTimestamp}&period2=${endTimestamp}&interval=${interval}`;
 
     console.log(
-      `Fetching ${fxPair} data from Yahoo Finance (${interval} interval)...`,
+      "Fetching %s data from Yahoo Finance (%s interval)...",
+      fxPair,
+      interval,
     );
 
     for (let i = 0; i < this.proxies.length; i++) {
       let timeoutId;
       try {
         console.log(
-          `Attempting ${fxPair} fetch with proxy ${
-            i + 1
-          }/${this.proxies.length}...`,
+          "Attempting %s fetch with proxy %s/%s...",
+          fxPair,
+          i + 1,
+          this.proxies.length,
         );
         const proxyUrl = this.proxies[i] + encodeURIComponent(yahooUrl);
 
@@ -869,13 +878,13 @@ class YahooFinanceAPI {
             `${fxPair} response failed schema validation: ${validation.reason}`,
           );
         }
-        console.log(`${fxPair} raw data (proxy ${i + 1}):`, data);
+        console.log("%s raw data (proxy %s):", fxPair, i + 1, data);
         return data;
       } catch (error) {
         clearTimeout(timeoutId);
-        console.warn(`${fxPair} fetch failed with proxy ${i + 1}:`, error);
+        console.warn("%s fetch failed with proxy %s:", fxPair, i + 1, error);
         if (i === this.proxies.length - 1) {
-          console.warn(`${fxPair} fetch failed with all proxies`);
+          console.warn("%s fetch failed with all proxies", fxPair);
           return null;
         }
       }
@@ -904,16 +913,20 @@ class YahooFinanceAPI {
       `https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?period1=${startTimestamp}&period2=${endTimestamp}&interval=${interval}`;
 
     console.log(
-      `Fetching ${fxPair} optimized data from Yahoo Finance (${interval} interval for ${daysDiff} days)...`,
+      "Fetching %s optimized data from Yahoo Finance (%s interval for %s days)...",
+      fxPair,
+      interval,
+      daysDiff,
     );
 
     for (let i = 0; i < this.proxies.length; i++) {
       let timeoutId;
       try {
         console.log(
-          `Attempting ${fxPair} optimized fetch with proxy ${
-            i + 1
-          }/${this.proxies.length}...`,
+          "Attempting %s optimized fetch with proxy %s/%s...",
+          fxPair,
+          i + 1,
+          this.proxies.length,
         );
         const proxyUrl = this.proxies[i] + encodeURIComponent(yahooUrl);
 
@@ -953,16 +966,18 @@ class YahooFinanceAPI {
             `${fxPair} optimized response failed schema validation: ${validation.reason}`,
           );
         }
-        console.log(`${fxPair} optimized data (proxy ${i + 1}):`, data);
+        console.log("%s optimized data (proxy %s):", fxPair, i + 1, data);
         return data;
       } catch (error) {
         clearTimeout(timeoutId);
         console.warn(
-          `${fxPair} optimized fetch failed with proxy ${i + 1}:`,
+          "%s optimized fetch failed with proxy %s:",
+          fxPair,
+          i + 1,
           error,
         );
         if (i === this.proxies.length - 1) {
-          console.warn(`${fxPair} optimized fetch failed with all proxies`);
+          console.warn("%s optimized fetch failed with all proxies", fxPair);
           return null;
         }
       }
@@ -999,7 +1014,7 @@ class YahooFinanceAPI {
     );
 
     if (!maxHistoricalData) {
-      console.warn(`No historical data available for ${fxPair}`);
+      console.warn("No historical data available for %s", fxPair);
       return null;
     }
 
@@ -1013,7 +1028,7 @@ class YahooFinanceAPI {
       !processedHistoricalData || !processedHistoricalData.prices ||
       processedHistoricalData.prices.length === 0
     ) {
-      console.warn(`No processed historical data available for ${fxPair}`);
+      console.warn("No processed historical data available for %s", fxPair);
       return null;
     }
 
@@ -1033,7 +1048,7 @@ class YahooFinanceAPI {
       "MAX": processedHistoricalData, // Full dataset for reference
     };
 
-    console.log(`Calculated ranges for ${fxPair}:`, results);
+    console.log("Calculated ranges for %s:", fxPair, results);
     return results;
   }
 
@@ -1095,7 +1110,7 @@ class YahooFinanceAPI {
     if (
       !yahooData.chart || !yahooData.chart.result || !yahooData.chart.result[0]
     ) {
-      console.warn(`No data available for ${fxPair}`);
+      console.warn("No data available for %s", fxPair);
       return null;
     }
 
@@ -1569,7 +1584,7 @@ class GRQFXValidator {
         pair.pair,
       );
     } catch (error) {
-      console.error(`Error loading historical data for ${pair.pair}:`, error);
+      console.error("Error loading historical data for %s:", pair.pair, error);
       this.showError(
         `No historical data available for ${pair.pair}. CSV file may be missing.`,
       );
@@ -1582,7 +1597,8 @@ class GRQFXValidator {
       actualData = await loadActualData(this.predictionData.date, pair.pair);
     } catch (_error) {
       console.log(
-        `No actual data available for ${pair.pair} prediction period yet`,
+        "No actual data available for %s prediction period yet",
+        pair.pair,
       );
     }
 
