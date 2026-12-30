@@ -1,7 +1,7 @@
 {
   "date": "2026-12-31",
-  "timestamp": "2026-12-30T13:19:59.647Z",
-  "totalPredictions": 39,
+  "timestamp": "2026-12-30T13:20:00.962Z",
+  "totalPredictions": 40,
   "complete": false,
   "results": [
     {
@@ -1248,6 +1248,38 @@
           "days": 365,
           "predictedRate": 1.7612053472030724,
           "predictedChangePercent": -5.687270219016045
+        }
+      ],
+      "predictionDate": "2026-12-31T00:00:00.000Z"
+    },
+    {
+      "pair": "USDPEN",
+      "currentRate": 3.4971,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 3.5371327342111134,
+          "predictedChangePercent": 1.1447409056393476
+        },
+        {
+          "days": 90,
+          "predictedRate": 3.490379528065672,
+          "predictedChangePercent": -0.1921727126570022
+        },
+        {
+          "days": 180,
+          "predictedRate": 3.4855907762930203,
+          "predictedChangePercent": -0.3291076522541491
+        },
+        {
+          "days": 270,
+          "predictedRate": 3.4870750230370455,
+          "predictedChangePercent": -0.28666543601711886
+        },
+        {
+          "days": 365,
+          "predictedRate": 3.2967653007215802,
+          "predictedChangePercent": -5.7285951010385645
         }
       ],
       "predictionDate": "2026-12-31T00:00:00.000Z"
