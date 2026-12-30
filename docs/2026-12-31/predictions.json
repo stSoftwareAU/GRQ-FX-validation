@@ -1,7 +1,7 @@
 {
   "date": "2026-12-31",
-  "timestamp": "2026-12-30T13:19:48.096Z",
-  "totalPredictions": 31,
+  "timestamp": "2026-12-30T13:19:49.454Z",
+  "totalPredictions": 32,
   "complete": false,
   "results": [
     {
@@ -992,6 +992,38 @@
           "days": 365,
           "predictedRate": 98.54098177414124,
           "predictedChangePercent": 5.315394527096745
+        }
+      ],
+      "predictionDate": "2026-12-31T00:00:00.000Z"
+    },
+    {
+      "pair": "USDJPY",
+      "currentRate": 162.76,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 171.49371905241247,
+          "predictedChangePercent": 5.366010722789681
+        },
+        {
+          "days": 90,
+          "predictedRate": 167.86379831770952,
+          "predictedChangePercent": 3.135781714001937
+        },
+        {
+          "days": 180,
+          "predictedRate": 165.39098463546532,
+          "predictedChangePercent": 1.6164810982215074
+        },
+        {
+          "days": 270,
+          "predictedRate": 160.6473652264943,
+          "predictedChangePercent": -1.2980061277375887
+        },
+        {
+          "days": 365,
+          "predictedRate": 171.66444295257705,
+          "predictedChangePercent": 5.4709037555769475
         }
       ],
       "predictionDate": "2026-12-31T00:00:00.000Z"
