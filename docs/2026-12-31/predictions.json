@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-31",
+  "timestamp": "2026-12-30T13:19:01.115Z",
+  "totalPredictions": 1,
+  "complete": false,
+  "results": [
+    {
+      "pair": "AUDCAD",
+      "currentRate": 0.93465,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 0.9167097149066342,
+          "predictedChangePercent": -1.9194655853384428
+        },
+        {
+          "days": 90,
+          "predictedRate": 0.9344886322088193,
+          "predictedChangePercent": -0.017265050145049417
+        },
+        {
+          "days": 180,
+          "predictedRate": 0.9377849748967967,
+          "predictedChangePercent": 0.33541698997451064
+        },
+        {
+          "days": 270,
+          "predictedRate": 0.9340547435140352,
+          "predictedChangePercent": -0.0636876355817428
+        },
+        {
+          "days": 365,
+          "predictedRate": 0.9926743471666597,
+          "predictedChangePercent": 6.208136432531937
+        }
+      ],
+      "predictionDate": "2026-12-31T00:00:00.000Z"
+    }
+  ]
+}
