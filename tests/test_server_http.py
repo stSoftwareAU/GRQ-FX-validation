@@ -17,7 +17,7 @@ class ServerHttpTests(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory(prefix="dashboard-http-")
         self.addCleanup(temporary.cleanup)
-        self.root = Path(temporary.name)
+        self.root = Path(temporary.name).resolve()
         self.docs = self.root / "docs"
         self.docs.mkdir()
         (self.docs / "index.html").write_bytes(b"<h1>Fixture dashboard</h1>")
@@ -132,6 +132,14 @@ class ServerHttpTests(unittest.TestCase):
     def test_other_methods_keep_static_responses(self):
         for method in ["POST", "PUT", "PATCH", "DELETE", "OPTIONS"]:
             self.assertEqual(self.request("/index.html", method)[::2], (200, b"<h1>Fixture dashboard</h1>"))
+
+    def test_loopback_refuses_encoded_parent_over_wire(self):
+        self.assertEqual(self.address["hostname"], "127.0.0.1")
+        status, _, body = self.request("/%2e%2e/%2e%2e/etc/passwd")
+        self.assertEqual(status, 404)
+        self.assertNotIn(b"root:", body)
+        self.assertNotIn(b"/bin/", body)
+
 
 
 class LauncherHttpTests(ServerHttpTests):

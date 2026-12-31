@@ -39,7 +39,7 @@ elif command -v deno >/dev/null 2>&1; then
   # imports (tests/*.test.ts) are integrity-pinned.
   # Without it the build silently re-fetches std modules and a hijack
   # of deno.land/std could swap implementation bytes between runs.
-  deno test --frozen --allow-read --allow-run=python3 --allow-net=127.0.0.1 tests/*.test.ts
+  deno test --frozen --allow-read --allow-net=127.0.0.1 tests/*.test.ts
 else
   echo "[quality] WARNING: Deno not installed, skipping tests/*.test.ts" >&2
 fi
