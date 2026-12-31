@@ -19,16 +19,24 @@ This project uses an automated version incrementing system similar to the one in
 - `docs/index.js` - Contains VERSION constant and all JavaScript functionality
 - `docs/index.html` - HTML structure with version display
 - `setup-hooks.sh` - Script to install git hooks
-- `helpers/version_check.ts` - Pure logic behind the CI version-bump guard
-- `scripts/check-version-bump.ts` - Fail-only CI wrapper invoked by `ci.yml`
+- `helpers/version_check.py` - Pure logic behind the CI version-bump guard
+- `scripts/check-version-bump.py` - Fail-only CI wrapper invoked by `ci.yml`
 
 ## CI Version-Bump Guard (issue #65)
 
 The pre-commit hook only runs for contributors who have installed it, so an
 app-shell change could otherwise be merged without a version bump — leaving
 the deployed PWA serving stale cached assets. A **fail-only** CI job
-(`version-guard` in `.github/workflows/ci.yml`) closes that gap on every
-pull request.
+(`version-guard` in `.github/workflows/ci.yml`) runs the standard-library
+Python guard on every pull request. Run it locally from the repository root:
+
+```bash
+python3 -B scripts/check-version-bump.py origin/Develop
+```
+
+The version assertions run directly against Python in
+`tests/test_version_guard.py`. The quality gate runs unittest locally and in CI;
+the temporary TypeScript bridge has been removed.
 
 The guard considers a file part of the **app shell** when it is a root-level
 `docs/` asset that is cache-busted on deploy: `index.html`, `index.js`,

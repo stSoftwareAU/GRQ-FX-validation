@@ -84,7 +84,7 @@ The dashboard focuses on four key prediction timeframes:
 ├── .github/workflows/       # CI workflows (lint, tests, security scans)
 ├── helpers/                 # Local dev server (Deno + Bash)
 ├── scripts/pre-commit       # Auto-increments the patch version on docs changes
-├── tests/                   # Node.js (*.test.js) and Deno (*.test.ts) suites
+├── tests/                   # Python (test_*.py), Node.js and Deno test suites
 └── docs/                    # The published site (GitHub Pages root)
     ├── index.html           # Main dashboard
     ├── index.js             # Dashboard logic + VERSION constant
@@ -246,8 +246,8 @@ the existing tests should have caught was deployed.
 ./quality.sh < /dev/null
 ```
 
-The gate runs the Node.js test suite (`tests/*.test.js`) and the Deno test
-suite (`tests/*.test.ts`). One of the guards is a deploy-time consistency
+The gate runs Python unittest (`tests/test_*.py`), the Node.js suite
+(`tests/*.test.js`) and the Deno suite (`tests/*.test.ts`). One of the guards is a deploy-time consistency
 check that every entry in `docs/index.json` resolves to a non-empty,
 parseable `predictions.json` — exactly the failure mode that produced the
 "Failed to load prediction data" screen.

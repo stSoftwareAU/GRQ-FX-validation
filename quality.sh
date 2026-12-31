@@ -18,6 +18,9 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
+echo "[quality] Python unittest suite (tests/test_*.py)"
+python3 -B -m unittest discover -s tests -p 'test_*.py' < /dev/null
+
 echo "[quality] Node.js test suite (tests/*.test.js)"
 node --test tests/*.test.js
 
