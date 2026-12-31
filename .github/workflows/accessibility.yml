@@ -82,7 +82,7 @@ jobs:
           set -euo pipefail
           python3 -B helpers/server.py 8080 &
           server_pid=$!
-          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          trap 'kill "$server_pid"; wait "$server_pid" || [ "$?" -eq 143 ]' EXIT
           curl --fail --silent --show-error --retry 30 --retry-connrefused \
             --retry-delay 1 --max-time 2 http://127.0.0.1:8080/index.html >/dev/null
           pa11y-ci --config pa11yci.json < /dev/null
