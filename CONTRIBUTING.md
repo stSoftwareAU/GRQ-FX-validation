@@ -60,7 +60,7 @@ The gate runs:
 
 - the **Python** suite — `python3 -B -m unittest discover -s tests -p 'test_*.py'`,
 - the **Node.js** test suite — `node --test tests/*.test.js`, and
-- the **Deno** test suite — `deno test --frozen --allow-read --allow-write --allow-run=python3
+- the **Deno** test suite — `deno test --frozen --allow-read
   --allow-net=127.0.0.1 tests/*.test.ts`.
 
 Redirect stdin from `/dev/null` (`< /dev/null`) so the run never blocks waiting
