@@ -1,7 +1,7 @@
 {
   "date": "2027-01-01",
-  "timestamp": "2026-12-31T19:36:53.778Z",
-  "totalPredictions": 27,
+  "timestamp": "2026-12-31T19:36:54.251Z",
+  "totalPredictions": 28,
   "complete": false,
   "results": [
     {
@@ -864,6 +864,38 @@
           "days": 365,
           "predictedRate": 74.41296859618707,
           "predictedChangePercent": 39.53303693265906
+        }
+      ],
+      "predictionDate": "2027-01-01T00:00:00.000Z"
+    },
+    {
+      "pair": "USDHKD",
+      "currentRate": 7.8413,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 7.839536379242196,
+          "predictedChangePercent": -0.022491433280260157
+        },
+        {
+          "days": 90,
+          "predictedRate": 7.832542879031006,
+          "predictedChangePercent": -0.11167945326659497
+        },
+        {
+          "days": 180,
+          "predictedRate": 7.815964122606948,
+          "predictedChangePercent": -0.3231081248396636
+        },
+        {
+          "days": 270,
+          "predictedRate": 7.789997791949977,
+          "predictedChangePercent": -0.6542564122023612
+        },
+        {
+          "days": 365,
+          "predictedRate": 7.823739467399718,
+          "predictedChangePercent": -0.2239492507656037
         }
       ],
       "predictionDate": "2027-01-01T00:00:00.000Z"
