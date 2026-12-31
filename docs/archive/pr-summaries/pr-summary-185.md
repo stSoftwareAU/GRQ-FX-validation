@@ -1,8 +1,8 @@
 ## Summary
 
-Moved the 22 version-guard tests to Python unittest and removed their temporary
-TypeScript bridge. The quality gate runs Python tests locally and in CI.
-Stage 2 of six; based on the version-logic PR #191.
+Moved the SBOM assertions to unittest and removed the temporary TypeScript
+bridge. Added isolated tests of the actual generator command and its failures.
+Stage 4 of six, based on #193.
 
 Part of #185
 
@@ -10,72 +10,69 @@ Part of #185
 
 ### Intent and Rationale
 
-- Preserve the assertions already passing against Python while changing their
-  runner in a separate PR, as #184 requires.
+- Change the test runner separately from the generator logic as #184 requires.
 
 ### Essential Design Decisions
 
-- `tests/test_version_guard.py` calls the existing Python owner directly.
-  No version-rule implementation changes in this stage.
-- `quality.sh` runs unittest before the other suites and propagates failures.
-  The now-unused Deno subprocess permission and bridge validator are removed.
+- Python tests call the stage-3 owner directly. The generator is unchanged.
+- CLI tests copy the real scripts into isolated fixtures and validate their
+  generated records, metadata and errors, with cleanup after every case.
 
 ### Undiscoverable Facts
 
 - Intent revalidation: unverified — reviewed Develop@6b1dcc8f66a7 — since
-  2026-12-27T02:35:42Z (issue opened). Executor REST checks resolved all eight
-  script/workflow paths: no subsequent commits; `INTENT.md` returned 404.
+  2026-12-27T02:35:42Z (issue opened). Executor REST checks resolved the eight
+  script/workflow paths: no later commits; `INTENT.md` returned 404.
   Classification: actionable. The worker check was unverified.
-- Read #184 (Move GRQ-FX-validation off Deno) and #185 (Move the version check,
-  SBOM and local server to Python). Independent agents were not dispatched:
-  this executor was explicitly instructed not to delegate.
+- Read #184: Move GRQ-FX-validation off Deno; #185: Move the version check,
+  SBOM and local server to Python. Independent agents were not dispatched
+  under this executor's no-delegation instruction.
 
 ## Evidence
 
-CLI/test tooling changes; the HTML diff changes release stamps only.
+Test tooling changes; HTML edits contain release stamps only.
 
 ```mermaid
 flowchart LR
-    CI[CI quality job] --> Gate[quality.sh]
-    Local[Local check] --> Gate
-    Gate --> Unit[Python unittest]
-    Unit --> Owner[version_check.py]
+    Gate[quality.sh] --> Unit[unittest]
+    Unit --> Owner[SBOM owner]
+    Unit --> CLI[Actual generator in temporary checkout]
+    CLI --> JSON[CycloneDX output and error assertions]
 ```
 
 ## Acceptance Criteria
 
 - **partial** — The existing tests for each pass against the Python. — evidence:
-  `tests/test_version_guard.py`: 22 passed — reason: the SBOM and server ports
-  and their unittest migrations remain in stages 3–6.
+  `tests/test_sbom.py`: 20 passed; `tests/test_sbom_cli.py`: 3 passed
+  — reason: the server logic and unittest ports remain in stages 5–6.
 - **met** — A pull request with no version change is still refused. — evidence:
   `tests/version-guard-workflow.test.js::workflow command refuses an app-shell change without a bump`.
-- **missing** — The browser part of the SBOM is unchanged. — reason: the Python
-  SBOM comparison remains in stage 3.
+- **met** — The browser part of the SBOM is unchanged. — evidence: stage-3
+  exact comparison; this stage changes no generator logic.
 
 ## Standards Review
 
-- Direct checks: all 22 migrated cases retain their behavioural assertions;
-  standard-library unittest, isolated Git fixtures, failure propagation and
-  explicit staged paths. No independent review claimed.
+- Direct checks: standard-library unittest, isolated fixtures and subprocess
+  timeouts, no dropped behaviour assertions, retired test transport removed.
+  No independent review claimed.
 
 ## Test Plan
 
-- `tests/test_version_guard.py`: 22 passed, including all original 21 cases
-  plus the malformed long-input case from stage 1. These are existing contracts,
-  expected green against the stage-1 Python owner before the runner removal.
-- Removed `tests/version-bump-guard.test.ts` and `tests/version-check-adapter.ts`
-  after their assertions were transferred. No behaviour assertion was dropped.
-- Removed only the obsolete bridge-permission validator from
-  `tests/deno-quality-workflow.test.js`; its workflow checks remain.
-- `tests/quality-sh-deno-gate.test.js` preserves local/CI Deno dispatch checks,
-  now stubs Python too, asserts Python runs in both modes and verifies a Python
-  failure stops later suites. Fixture directories are cleaned up.
-- Targeted Node checks: 27 passed across the quality dispatch, version workflow
-  and Deno workflow files. Deno lint/fmt, actionlint, ShellCheck and diff checks passed.
-- Full `timeout 1020 env -u CI ./quality.sh < /dev/null`: passed, 22 Python,
-  346 Node and 74 Deno tests.
+- `tests/test_sbom.py`: 20 cases preserve the preceding TypeScript contracts
+  for package identities, SRI conversion, deduplication, metadata and ordering.
+  Added an independently readable base64 vector and literal expected ordering.
+- `tests/test_sbom_cli.py`: 3 passed. Runs the real CLI; asserts complete browser
+  component output, retained Deno inventory, application metadata, timestamp,
+  invalid-JSON failure cause and input-read failure, with accepting controls.
+- Removed `tests/gen-sbom.test.ts`, `tests/sbom-adapter.ts` and the unused generic
+  Python adapter after moving their assertions. No behaviour assertion dropped.
+  Removed the now-unused Deno subprocess permission and its bridge-only validator.
+- The migrated cases pass on the preceding Python implementation; this is test
+  runner continuity, not a new production fix or a claimed red regression.
+- Full `timeout 1020 env -u CI ./quality.sh < /dev/null`: passed, 45 Python,
+  347 Node and 55 Deno tests. Deno lint/fmt, actionlint and diff checks passed.
 
 ## Merge verification
 
 Hosted CI and independent review pending. Skipped: reviewer agents (no
- delegation requested). Remaining scope: stages 3–6; no other known local risk.
+ delegation requested). Remaining scope: stages 5–6; no other known local risk.
