@@ -58,7 +58,7 @@ flowchart LR
 - **partial** — The existing tests for each pass against the Python. — evidence:
   `tests/test_server.py`: 24 passed; `tests/test_gen_sbom.py`: 21 passed;
   `tests/test_version_guard.py`: 22 passed. All ports and test migrations are
-  implemented in the four-PR stack. Reason: CI not yet verified — remaining:
+  implemented in the four-PR stack. reason: CI not yet verified — remaining:
   merge-verification-only. Earlier stack PRs also await merge; keep #185 open
   until the complete sequence lands.
 - **met** — A pull request with no version change is still refused. — evidence:
@@ -80,8 +80,9 @@ temporary roots, bounded process cleanup and explicit staging. No independent re
   assertions retain the original no-source/no-passwd leak checks. Coverage also
   includes the real launcher, HEAD/other methods, MIME table, valid encoded assets,
   non-path/backslash refusals, specific port errors and real bind-failure causes.
-  All cases passed against the stage-5 Python owner before removing the bridge;
-  these are existing contracts expected green on that owner, not new logic changes.
+  The initial 22-case migration passed before removing the bridge. The final
+  24 cases pass against that unchanged stage-5 owner; these pin existing contracts
+  rather than introduce new server logic.
 - Removed `tests/server-path-traversal.test.ts` and `tests/server-adapter.ts`
   after migration. No supported behaviour assertion dropped.
 - `tests/deno-quality-workflow.test.js`: accepts the retired bridge and rejects
@@ -95,7 +96,11 @@ temporary roots, bounded process cleanup and explicit staging. No independent re
 
 ## Merge verification
 
-Hosted CI and independent review pending. Skipped: reviewer agents (explicit
+Published checks on this head passed: Deno quality/audit, SBOM, actionlint,
+Semgrep, dependency review, Gitleaks, Markdown lint and ShellCheck. CI/CD and
+accessibility target Develop/milestone branches, so those hosted jobs remain
+pending for the stacked PR until retargeting; local full quality passed.
+Independent review pending. Skipped: reviewer agents (explicit
 no-delegation instruction), actual pa11y browser audit (workflow wiring is covered
 by its scanner stub). Remaining implementation scope: none; the stack awaits
 review and ordered merges. No known local failure.
