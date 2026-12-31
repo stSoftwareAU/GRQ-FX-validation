@@ -1,7 +1,7 @@
 {
   "date": "2027-01-01",
-  "timestamp": "2026-12-31T19:36:59.022Z",
-  "totalPredictions": 38,
+  "timestamp": "2026-12-31T19:36:59.486Z",
+  "totalPredictions": 39,
   "complete": false,
   "results": [
     {
@@ -1216,6 +1216,38 @@
           "days": 365,
           "predictedRate": 7.667962983060046,
           "predictedChangePercent": -23.331870388841217
+        }
+      ],
+      "predictionDate": "2027-01-01T00:00:00.000Z"
+    },
+    {
+      "pair": "USDNZD",
+      "currentRate": 1.87021,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 1.861389387520557,
+          "predictedChangePercent": -0.4716375422783023
+        },
+        {
+          "days": 90,
+          "predictedRate": 1.8869967928249156,
+          "predictedChangePercent": 0.8975886571516313
+        },
+        {
+          "days": 180,
+          "predictedRate": 1.8314519778429799,
+          "predictedChangePercent": -2.0723887775715077
+        },
+        {
+          "days": 270,
+          "predictedRate": 1.731425198821615,
+          "predictedChangePercent": -7.420813768420917
+        },
+        {
+          "days": 365,
+          "predictedRate": 1.7552581208752938,
+          "predictedChangePercent": -6.146469066292347
         }
       ],
       "predictionDate": "2027-01-01T00:00:00.000Z"
