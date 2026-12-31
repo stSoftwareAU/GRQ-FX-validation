@@ -323,7 +323,7 @@ flowchart LR
 Required input reads, JSON parsing and output writes fail the command on error.
 Deno packages remain inventoried while Deno dependencies remain.
 
-Regression coverage lives in `tests/gen-sbom.test.ts` (Python via a temporary adapter)
+Regression coverage lives in `tests/test_gen_sbom.py` (Python unittest, including CLI output)
 and `tests/sbom-workflow.test.js` (workflow wiring).
 
 ## Browser Compatibility
