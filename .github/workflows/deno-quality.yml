@@ -53,11 +53,10 @@ jobs:
       - name: deno fmt --check
         run: deno fmt --check
 
-      # The repo has no mod.ts entry point; helpers/server.ts and the
-      # Deno tests are the typecheckable surface. deno.json's lint/fmt
+      # The remaining Deno tests are the typecheckable surface. deno.json's lint/fmt
       # include lists already scope to these paths.
       - name: deno check
-        run: deno check helpers/server.ts tests/*.test.ts
+        run: deno check tests/*.test.ts
 
       # Run tests with coverage and upload to Codecov (Issue #1636).
       # The codecov-action is a no-op when no test files are found.
@@ -67,7 +66,7 @@ jobs:
         run: |
           set -euo pipefail
           deno test --frozen \
-            --allow-read --allow-env --allow-net=127.0.0.1 \
+            --allow-read --allow-env --allow-run=python3 --allow-net=127.0.0.1 \
             --coverage=cov_profile \
             tests/*.test.ts
 

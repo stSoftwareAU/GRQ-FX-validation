@@ -1,4 +1,4 @@
-// Path-traversal regression tests for helpers/server.ts.
+// Path-traversal regression tests for helpers/server.py.
 //
 // Australian English: these tests verify that requests cannot escape the
 // `docs/` sandbox via `..` segments, URL-encoded `%2e%2e%2f`, absolute
@@ -15,7 +15,12 @@ import {
   assertNotEquals,
 } from "https://deno.land/std@0.208.0/assert/mod.ts";
 
-import { DOCS_ROOT, getFilePath, handleRequest } from "../helpers/server.ts";
+import {
+  DOCS_ROOT,
+  getFilePath,
+  handleRequest,
+  startServer,
+} from "./server-adapter.ts";
 
 Deno.test("getFilePath - root URL maps to docs/index.html", () => {
   const expected = resolve(DOCS_ROOT, "index.html");
@@ -38,15 +43,15 @@ Deno.test("getFilePath - nested data file resolves under docs", () => {
 });
 
 Deno.test("getFilePath - rejects parent-directory traversal", () => {
-  assertEquals(getFilePath("/../helpers/server.ts"), null);
+  assertEquals(getFilePath("/../helpers/server.py"), null);
   assertEquals(getFilePath("/../../etc/passwd"), null);
-  assertEquals(getFilePath("/docs/../helpers/server.ts"), null);
+  assertEquals(getFilePath("/docs/../helpers/server.py"), null);
 });
 
 Deno.test("getFilePath - rejects URL-encoded parent-directory traversal", () => {
   // %2e%2e%2f decodes to ../
   assertEquals(getFilePath("/%2e%2e/%2e%2e/etc/passwd"), null);
-  assertEquals(getFilePath("/%2e%2e%2fhelpers/server.ts"), null);
+  assertEquals(getFilePath("/%2e%2e%2fhelpers/server.py"), null);
 });
 
 Deno.test("getFilePath - rejects absolute paths", () => {
@@ -83,20 +88,20 @@ Deno.test("getFilePath - resolved path is contained within DOCS_ROOT", () => {
 
 // Issue #43: the previous "server binds to 127.0.0.1" assertion was a
 // source-grep HOW-test that passed as long as the literal string
-// `hostname: "127.0.0.1"` appeared anywhere in `helpers/server.ts`.
+// `hostname: "127.0.0.1"` appeared anywhere in `helpers/server.py`.
 // Replaced with a behavioural test that:
 //   1. Sends a path-traversal request through `handleRequest` and asserts
 //      the response is a 404 with no file contents leaked.
-//   2. Spins up `Deno.serve` on `127.0.0.1`, fetches a path-traversal URL
+//   2. Starts the real Python server on `127.0.0.1`, fetches a path-traversal URL
 //      over the wire, and asserts the same 404 — proving the in-process
 //      hardening survives the full request/response cycle.
 Deno.test("handleRequest returns 404 for path-traversal requests with no file contents", async () => {
   const traversals = [
-    "/../helpers/server.ts",
+    "/../helpers/server.py",
     "/../../etc/passwd",
-    "/docs/../helpers/server.ts",
+    "/docs/../helpers/server.py",
     "/%2e%2e/%2e%2e/etc/passwd",
-    "/%2e%2e%2fhelpers/server.ts",
+    "/%2e%2e%2fhelpers/server.py",
     "//etc/passwd",
     "/%2fetc/passwd",
     "/index.html%00.png",
@@ -129,22 +134,12 @@ Deno.test("handleRequest returns 404 for path-traversal requests with no file co
 });
 
 Deno.test("Dev server bound to 127.0.0.1 refuses path traversal over the wire", async () => {
-  const ac = new AbortController();
-  const server = Deno.serve(
-    {
-      port: 0,
-      hostname: "127.0.0.1",
-      signal: ac.signal,
-      onListen: () => {},
-    },
-    handleRequest,
-  );
+  const server = await startServer();
   try {
-    // deno-lint-ignore no-explicit-any
-    const addr = (server as any).addr as { hostname: string; port: number };
+    const addr = server.addr;
     // Sanity check: the server reports a loopback bind address. This is
     // the behavioural equivalent of the deleted source-grep —
-    // `Deno.serve` itself returns the address it actually bound.
+    // the Python CLI reports the address it actually bound.
     assertEquals(
       addr.hostname,
       "127.0.0.1",
@@ -160,7 +155,6 @@ Deno.test("Dev server bound to 127.0.0.1 refuses path traversal over the wire", 
       `Live server leaked /etc/passwd-like contents: ${body.slice(0, 120)}`,
     );
   } finally {
-    ac.abort();
-    await server.finished;
+    await server.shutdown();
   }
 });
