@@ -177,12 +177,17 @@ test("renovate.json includes a custom manager for CDN-loaded browser libraries",
 // rather than merely asserting the config entry exists.
 const WORKFLOW_REL = ".github/workflows/markdown-lint.yml";
 
+// The workflow manager uses a glob so file selection does not compile
+// configuration strings into executable JavaScript regular expressions.
+function matchesWorkflowFile(manager, filename) {
+  return [].concat(manager.managerFilePatterns ?? []).some((pattern) =>
+    path.matchesGlob(filename, pattern)
+  );
+}
+
 function workflowRunManager(config) {
   const managers = config.customManagers ?? config.regexManagers ?? [];
-  return managers.find((m) => {
-    const patterns = [].concat(m.fileMatch ?? m.managerFilePatterns ?? []);
-    return patterns.some((p) => new RegExp(String(p)).test(WORKFLOW_REL));
-  });
+  return managers.find((m) => matchesWorkflowFile(m, WORKFLOW_REL));
 }
 
 test("renovate.json includes a custom manager covering .github/workflows", () => {
@@ -197,6 +202,25 @@ test("renovate.json includes a custom manager covering .github/workflows", () =>
     "npm",
     "the workflow run: manager must resolve versions from the npm datasource",
   );
+});
+
+test("the workflow manager glob covers YAML workflows only", () => {
+  const manager = workflowRunManager(loadConfig());
+  assert.ok(manager, "expected a customManagers entry for .github/workflows");
+  for (const filename of [
+    WORKFLOW_REL,
+    ".github/workflows/accessibility.yml",
+    ".github/workflows/future-workflow.yaml",
+  ]) {
+    assert.ok(matchesWorkflowFile(manager, filename), filename);
+  }
+  for (const filename of [
+    "docs/workflow.yml",
+    ".github/workflows/workflow.yml.bak",
+    ".github/workflows/nested/workflow.yml",
+  ]) {
+    assert.equal(matchesWorkflowFile(manager, filename), false, filename);
+  }
 });
 
 test("the workflow custom manager extracts the pinned npm install", () => {
