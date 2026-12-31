@@ -56,6 +56,7 @@ python3 -B scripts/check-version-bump.py origin/Develop
 ```
 
 CI passes the PR base SHA through `PR_BASE_SHA`. An unavailable diff fails.
+Empty refs and option-like refs are rejected before invoking Git.
 As before, a readable diff with no base version skips the not-bumped check;
 head consistency is still required, even when changes are outside the app shell.
 

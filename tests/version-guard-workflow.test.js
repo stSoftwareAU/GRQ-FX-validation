@@ -148,6 +148,17 @@ test("workflow command refuses an unavailable diff", (t) => {
   assert.match(result.stderr, /Could not diff against 'missing-base'/);
 });
 
+test("workflow command refuses an empty base or a git option as the base", (t) => {
+  const repo = fixture(t);
+  for (const base of ["", "--output=guard-output"]) {
+    const result = repo.run(base);
+    assert.equal(result.status, 1, result.error?.message ?? result.stderr);
+    assert.match(result.stderr, /Invalid base ref: expected a non-empty ref, not a git option/);
+  }
+  assert.equal(fs.existsSync(path.join(repo.root, "guard-output...HEAD")), false);
+  assert.equal(repo.run().status, 0);
+});
+
 test("workflow command exempts changes outside the app shell", (t) => {
   const repo = fixture(t);
   fs.writeFileSync(path.join(repo.root, "docs/index.json"), '{"entries":{}}');

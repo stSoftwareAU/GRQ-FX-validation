@@ -30,6 +30,12 @@ def git(*args: str) -> subprocess.CompletedProcess:
 
 def main() -> int:
     base_ref = sys.argv[1] if len(sys.argv) > 1 else "origin/Develop"
+    if not base_ref or base_ref.startswith("-"):
+        print(
+            "[version-guard] Invalid base ref: expected a non-empty ref, not a git option.",
+            file=sys.stderr,
+        )
+        return 1
     diff = git("diff", "--name-only", f"{base_ref}...HEAD")
     if diff.returncode != 0:
         print(
