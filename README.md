@@ -82,7 +82,7 @@ The dashboard focuses on four key prediction timeframes:
 ├── quality.sh               # Quality gate (runs in CI)
 ├── setup-hooks.sh           # Installs the version-bump git hook
 ├── .github/workflows/       # CI workflows (lint, tests, security scans)
-├── helpers/                 # Local dev server (Deno + Bash)
+├── helpers/                 # Local dev server (Python + Bash)
 ├── scripts/pre-commit       # Auto-increments the patch version on docs changes
 ├── tests/                   # Python (test_*.py), Node.js and Deno test suites
 └── docs/                    # The published site (GitHub Pages root)
@@ -167,7 +167,11 @@ For local development with a one-line static server, run:
 helpers/server.sh
 ```
 
-(See `helpers/server.ts` for the Deno implementation used by the script.)
+The standard-library implementation is `helpers/server.py`. It binds to
+`127.0.0.1` (port 8000 by default), serves the `/`, `/docs/` and `/index.html`
+entry routes and disables caching for successful asset responses. Paths are
+normalised and symlinks resolved before checking containment under `docs/`.
+MIME types follow the requested asset name, including allowed in-root symlinks.
 
 ## Performance Metrics
 
@@ -295,7 +299,7 @@ hand reconstruction (issue #111).
 surfaces:
 
 - the locked Deno tree in `deno.lock` (the `deno.land/std` modules that
-  back the dev server and tests), and
+  back the remaining TypeScript tests), and
 - the CDN-loaded browser libraries (Bootstrap, Chart.js and the date-fns
   adapter) referenced from `docs/index.html` and `docs/sw.js`, including
   their Subresource Integrity digests.
@@ -354,7 +358,7 @@ can be merged here. The gate is enforced by `renovate.json` at the
 repository root and covers:
 
 - GitHub Actions referenced from `.github/workflows/*.yml`
-- The Deno standard library imported from `helpers/server.ts`
+- The Deno standard library imported by `tests/*.test.ts`
 - CDN-loaded browser libraries referenced from `docs/index.html` and
   `docs/sw.js`
 

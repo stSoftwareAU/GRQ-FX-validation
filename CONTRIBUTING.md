@@ -19,9 +19,8 @@ feedback specific, and focus on the change rather than the contributor.
 The project ships as a static site with **no build step**, but the test and
 quality tooling needs three runtimes:
 
-- **Python 3.10+** — standard-library scripts and unittest (`tests/test_*.py`).
-- **[Deno](https://deno.com/)** (v2.x) — runs the local dev server
-  (`helpers/server.ts`) and the TypeScript test suite (`tests/*.test.ts`).
+- **Python 3.10+** — the local server, standard-library scripts and unittest (`tests/test_*.py`).
+- **[Deno](https://deno.com/)** (v2.x) — runs the TypeScript test suite (`tests/*.test.ts`).
 - **[Node.js](https://nodejs.org/)** (v20+) — runs the JavaScript test suite
   (`tests/*.test.js`) via the built-in `node --test` runner.
 
@@ -44,8 +43,8 @@ through `deno.lock`.
    helpers/server.sh
    ```
 
-   This serves the `docs/` directory over loopback using the Deno
-   implementation in `helpers/server.ts`.
+   This serves the `docs/` directory over loopback using the Python
+   implementation in `helpers/server.py`.
 
 ## Running the quality gate
 
@@ -61,7 +60,7 @@ The gate runs:
 
 - the **Python** suite — `python3 -B -m unittest discover -s tests -p 'test_*.py'`,
 - the **Node.js** test suite — `node --test tests/*.test.js`, and
-- the **Deno** test suite — `deno test --frozen --allow-read
+- the **Deno** test suite — `deno test --frozen --allow-read --allow-write --allow-run=python3
   --allow-net=127.0.0.1 tests/*.test.ts`.
 
 Redirect stdin from `/dev/null` (`< /dev/null`) so the run never blocks waiting

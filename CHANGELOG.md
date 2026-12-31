@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Run the local and accessibility servers with standard-library Python, keeping
+  loopback binding, routes, cache headers and requested-name MIME types for
+  in-root symlinks; reject traversal, malformed paths and symlink escapes.
+
 - Move the SBOM assertions to Python unittest and remove the temporary TypeScript
   bridge; retain parsing, checksums, deduplication and deterministic ordering.
 

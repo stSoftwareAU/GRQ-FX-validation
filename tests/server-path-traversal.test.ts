@@ -1,4 +1,4 @@
-// Path-traversal regression tests for helpers/server.ts.
+// Path-traversal regression tests for helpers/server.py.
 //
 // Australian English: these tests verify that requests cannot escape the
 // `docs/` sandbox via `..` segments, URL-encoded `%2e%2e%2f`, absolute
@@ -8,14 +8,21 @@
 //
 // Date: 21-May-2026
 
-import { resolve } from "https://deno.land/std@0.208.0/path/mod.ts";
+import { join, resolve } from "https://deno.land/std@0.208.0/path/mod.ts";
 import {
   assert,
   assertEquals,
   assertNotEquals,
 } from "https://deno.land/std@0.208.0/assert/mod.ts";
 
-import { DOCS_ROOT, getFilePath, handleRequest } from "../helpers/server.ts";
+import {
+  DOCS_ROOT,
+  getFilePath,
+  getMimeType,
+  handleRequest,
+  readFailureResponse,
+  startPythonServer,
+} from "./server-adapter.ts";
 
 Deno.test("getFilePath - root URL maps to docs/index.html", () => {
   const expected = resolve(DOCS_ROOT, "index.html");
@@ -81,15 +88,7 @@ Deno.test("getFilePath - resolved path is contained within DOCS_ROOT", () => {
   }
 });
 
-// Issue #43: the previous "server binds to 127.0.0.1" assertion was a
-// source-grep HOW-test that passed as long as the literal string
-// `hostname: "127.0.0.1"` appeared anywhere in `helpers/server.ts`.
-// Replaced with a behavioural test that:
-//   1. Sends a path-traversal request through `handleRequest` and asserts
-//      the response is a 404 with no file contents leaked.
-//   2. Spins up `Deno.serve` on `127.0.0.1`, fetches a path-traversal URL
-//      over the wire, and asserts the same 404 — proving the in-process
-//      hardening survives the full request/response cycle.
+// Keep the original no-leak assertions; the wire test now starts Python itself.
 Deno.test("handleRequest returns 404 for path-traversal requests with no file contents", async () => {
   const traversals = [
     "/../helpers/server.ts",
@@ -129,22 +128,12 @@ Deno.test("handleRequest returns 404 for path-traversal requests with no file co
 });
 
 Deno.test("Dev server bound to 127.0.0.1 refuses path traversal over the wire", async () => {
-  const ac = new AbortController();
-  const server = Deno.serve(
-    {
-      port: 0,
-      hostname: "127.0.0.1",
-      signal: ac.signal,
-      onListen: () => {},
-    },
-    handleRequest,
-  );
+  const server = await startPythonServer();
   try {
-    // deno-lint-ignore no-explicit-any
-    const addr = (server as any).addr as { hostname: string; port: number };
+    const addr = server.addr;
     // Sanity check: the server reports a loopback bind address. This is
     // the behavioural equivalent of the deleted source-grep —
-    // `Deno.serve` itself returns the address it actually bound.
+    // The Python server reports the address it actually bound.
     assertEquals(
       addr.hostname,
       "127.0.0.1",
@@ -160,7 +149,113 @@ Deno.test("Dev server bound to 127.0.0.1 refuses path traversal over the wire", 
       `Live server leaked /etc/passwd-like contents: ${body.slice(0, 120)}`,
     );
   } finally {
-    ac.abort();
-    await server.finished;
+    await server.stop();
   }
+});
+
+Deno.test("getFilePath - rejects malformed encoding and null bytes", () => {
+  for (const path of ["/%", "/%GG", "/%C0%AF", "/%FF", "/index.html%00.png"]) {
+    assertEquals(getFilePath(path), null, path);
+  }
+  assertEquals(getFilePath("/index.html"), resolve(DOCS_ROOT, "index.html"));
+});
+
+Deno.test("Python server keeps MIME, content, cache headers and errors", async () => {
+  const root = await Deno.realPath(
+    await Deno.makeTempDir({ prefix: "server-contract-" }),
+  );
+  let server;
+  try {
+    const content = "body { display: block; }";
+    await Deno.writeTextFile(join(root, "asset-content"), content);
+    await Deno.writeTextFile(join(root, "index.html"), "<h1>dashboard</h1>");
+    await Deno.symlink(join(root, "asset-content"), join(root, "styles.css"));
+    await Deno.mkdir(join(root, "directory"));
+    server = await startPythonServer(root);
+    for (const path of ["/", "/docs", "/docs/", "/index.html"]) {
+      const response = await fetch(
+        `http://127.0.0.1:${server.addr.port}${path}`,
+      );
+      assertEquals(response.status, 200);
+      assertEquals(response.headers.get("content-type"), "text/html");
+      assertEquals(await response.text(), "<h1>dashboard</h1>");
+    }
+    const response = await fetch(
+      `http://127.0.0.1:${server.addr.port}/styles.css?build=1`,
+    );
+    assertEquals(response.status, 200);
+    assertEquals(response.headers.get("content-type"), "text/css");
+    assertEquals(await response.text(), content);
+    assertEquals(
+      response.headers.get("cache-control"),
+      "no-cache, no-store, must-revalidate",
+    );
+    assertEquals(response.headers.get("pragma"), "no-cache");
+    assertEquals(response.headers.get("expires"), "0");
+    for (
+      const [path, text] of [["/missing", "File Not Found"], [
+        "/directory",
+        "Not Found",
+      ], ["/%GG", "Not Found"]]
+    ) {
+      const response = await fetch(
+        `http://127.0.0.1:${server.addr.port}${path}`,
+      );
+      assertEquals(response.status, 404);
+      assertEquals(await response.text(), text);
+    }
+    assertEquals(getMimeType("APP.CSS"), "text/css");
+    assertEquals(getMimeType("unknown"), "application/octet-stream");
+  } finally {
+    if (server) await server.stop();
+    await Deno.remove(root, { recursive: true });
+  }
+});
+
+Deno.test("getFilePath - rejects symlink escapes after normalising the whole path", async () => {
+  const root = await Deno.realPath(
+    await Deno.makeTempDir({ prefix: "server-sandbox-" }),
+  );
+  try {
+    const docs = join(root, "docs");
+    const outside = join(root, "outside");
+    await Deno.mkdir(docs);
+    await Deno.mkdir(outside);
+    await Deno.writeTextFile(join(docs, "safe.txt"), "allowed");
+    await Deno.writeTextFile(join(outside, "secret.txt"), "outside content");
+    await Deno.symlink(outside, join(docs, "link"));
+    for (
+      const path of [
+        "/../outside/secret.txt",
+        "/link/secret.txt",
+        "/missing/../link/secret.txt",
+        "/missing/../../outside/secret.txt",
+      ]
+    ) {
+      assertEquals(getFilePath(path, docs), null, path);
+    }
+    assertEquals(
+      getFilePath("/missing/../safe.txt", docs),
+      join(docs, "safe.txt"),
+    );
+    const server = await startPythonServer(docs);
+    try {
+      const response = await fetch(
+        `http://127.0.0.1:${server.addr.port}/link/secret.txt`,
+      );
+      assertEquals(response.status, 404);
+      assertEquals(await response.text(), "Not Found");
+    } finally {
+      await server.stop();
+    }
+  } finally {
+    await Deno.remove(root, { recursive: true });
+  }
+});
+
+Deno.test("handleRequest returns a generic 500 on an asset read failure", () => {
+  const result = readFailureResponse();
+  assertEquals(result.status, 500);
+  assertEquals(result.headers["Content-Type"], "text/plain;charset=UTF-8");
+  assertEquals(atob(result.body), "Internal Server Error");
 });

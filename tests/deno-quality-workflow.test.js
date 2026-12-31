@@ -214,23 +214,29 @@ test("deno.json scopes lint and fmt to Deno-only paths", () => {
   );
 });
 
-function assertNoSubprocessPermission(wf) {
-  const run = wf.jobs.quality.steps.find((s) => s.name === "deno test (with coverage)")?.run;
-  assert.equal(typeof run, "string", "missing Deno test command");
-  const words = run.replaceAll("\\\n", " ").trim().split(/\s+/);
-  assert.equal(words.some((word) => word === "--allow-run" || word.startsWith("--allow-run=")), false,
-    "Deno tests no longer need subprocess permissions");
+function assertServerBridgeWiring(wf) {
+  const testRun = wf.jobs.quality.steps.find((s) => s.name === "deno test (with coverage)")?.run;
+  assert.equal(typeof testRun, "string", "missing Deno test command");
+  const words = testRun.replaceAll("\\\n", " ").trim().split(/\s+/);
+  assert.ok(words.includes("--allow-run=python3"), "Python server tests need --allow-run=python3");
+  assert.ok(words.includes("--allow-write"), "Server fixtures need temporary writes");
+  const checkRun = wf.jobs.quality.steps.find((s) => s.name === "deno check")?.run;
+  assert.equal(typeof checkRun, "string", "missing Deno check command");
+  assert.equal(checkRun.split(/\s+/).includes("helpers/server.ts"), false, "retired server cannot be typechecked");
 }
 
-test("Deno workflow needs no subprocess permission after SBOM unittest migration", () => {
-  assertNoSubprocessPermission(loadWorkflow(WORKFLOW));
+test("Deno workflow permits the server bridge and retires the old typecheck", () => {
+  assertServerBridgeWiring(loadWorkflow(WORKFLOW));
 });
 
-test("Deno workflow rejects obsolete subprocess permissions", () => {
-  for (const permission of ["--allow-run=python3", "--allow-run"]) {
+test("Deno workflow rejects missing permissions and retired typecheck targets", () => {
+  for (const permission of ["--allow-run=python3", "--allow-write"]) {
     const wf = loadWorkflow(WORKFLOW);
     const step = wf.jobs.quality.steps.find((s) => s.name === "deno test (with coverage)");
-    step.run = step.run.replace("deno test", `deno test ${permission}`);
-    assert.throws(() => assertNoSubprocessPermission(wf), /no longer need subprocess/);
+    step.run = step.run.replace(permission, "");
+    assert.throws(() => assertServerBridgeWiring(wf));
   }
+  const wf = loadWorkflow(WORKFLOW);
+  wf.jobs.quality.steps.find((s) => s.name === "deno check").run += " helpers/server.ts";
+  assert.throws(() => assertServerBridgeWiring(wf), /retired server/);
 });
