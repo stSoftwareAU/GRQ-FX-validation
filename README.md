@@ -320,8 +320,10 @@ flowchart LR
     Sbom --> Artefact["CI upload-artifact"]
 ```
 
-Regression coverage lives in `tests/gen-sbom.test.ts` (generator logic)
-and `tests/sbom-workflow.test.js` (workflow wiring).
+Regression coverage lives in `tests/test_sbom.py` (generator logic),
+`tests/test_sbom_cli.py` (the real generator command) and
+`tests/sbom-workflow.test.js` (workflow wiring). The Python tests run through
+`python3 -B -m unittest discover -s tests -p 'test_*.py'` in the quality gate.
 
 ## Browser Compatibility
 
