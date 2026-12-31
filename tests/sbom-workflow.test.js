@@ -67,7 +67,6 @@ test("workflow uses pinned commit SHAs for every third-party action", () => {
   const steps = wf.jobs.sbom.steps;
   const required = [
     "actions/checkout",
-    "denoland/setup-deno",
     "actions/upload-artifact",
   ];
   for (const action of required) {
@@ -84,25 +83,19 @@ test("workflow uses pinned commit SHAs for every third-party action", () => {
   }
 });
 
-test("workflow reads the Deno version from .deno-version", () => {
+test("SBOM generation needs no Deno setup", () => {
   const wf = loadWorkflow(WORKFLOW);
-  const step = wf.jobs.sbom.steps.find(
-    (s) => typeof s.uses === "string" &&
-      s.uses.startsWith("denoland/setup-deno@"),
-  );
-  assert.ok(step.with, "setup-deno step must declare a `with:` block");
-  assert.equal(step.with["deno-version-file"], ".deno-version");
-  assert.ok(!("deno-version" in step.with), "setup-deno must not set deno-version");
+  assert.equal(wf.jobs.sbom.steps.some((step) => step.uses?.startsWith("denoland/setup-deno@")), false);
 });
 
-test("workflow generates the SBOM via the Deno generator script", () => {
+test("workflow generates the SBOM via the Python generator script", () => {
   const wf = loadWorkflow(WORKFLOW);
   const runs = wf.jobs.sbom.steps
     .map((s) => s.run)
     .filter((r) => typeof r === "string");
   assert.ok(
-    runs.some((r) => /scripts\/gen-sbom\.ts/.test(r) && /\bdeno run\b/.test(r)),
-    "expected a step that runs scripts/gen-sbom.ts with `deno run`",
+    runs.some((r) => /scripts\/gen-sbom\.py/.test(r) && /\bpython3 -B\b/.test(r)),
+    "expected a step that runs scripts/gen-sbom.py with Python",
   );
 });
 
@@ -143,7 +136,7 @@ test("workflow grants read-only contents and no write scopes", () => {
 // Issue #129: actions/checkout writes GITHUB_TOKEN into .git/config as an
 // auth header by default, where any later step in the job — a compromised
 // dependency, an injected script — can read it and act as the token. The
-// sbom job only reads the checked-out tree (it runs scripts/gen-sbom.ts and
+// sbom job only reads the checked-out tree (it runs scripts/gen-sbom.py and
 // uploads the result as an artefact); it never pushes back to the repository
 // and fetches no private submodules, so the credential must not reach disk.
 test("sbom job checkout does not persist the workflow token (issue #129)", () => {

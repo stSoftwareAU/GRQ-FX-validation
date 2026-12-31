@@ -53,17 +53,17 @@ jobs:
       - name: deno fmt --check
         run: deno fmt --check
 
-      # The repo has no mod.ts entry point; helpers/server.ts and the
+      # The repo has no mod.ts entry point; the remaining TypeScript
       # Deno tests are the typecheckable surface. deno.json's lint/fmt
       # include lists already scope to these paths.
       - name: deno check
-        run: deno check helpers/server.ts tests/*.test.ts
+        run: deno check tests/*.test.ts
 
       # Run tests with coverage and upload to Codecov (Issue #1636).
       # The codecov-action is a no-op when no test files are found.
       # --frozen mirrors quality.sh so URL imports remain integrity
       # pinned via deno.lock (Issue #57).
-      # The temporary version-guard adapter needs Python subprocess access.
+      # The temporary port adapters need Python subprocess access.
       - name: deno test (with coverage)
         run: |
           set -euo pipefail

@@ -1,4 +1,4 @@
-// Path-traversal regression tests for helpers/server.ts.
+// Path-traversal regression tests for helpers/server.py.
 //
 // Australian English: these tests verify that requests cannot escape the
 // `docs/` sandbox via `..` segments, URL-encoded `%2e%2e%2f`, absolute
@@ -15,7 +15,12 @@ import {
   assertNotEquals,
 } from "https://deno.land/std@0.208.0/assert/mod.ts";
 
-import { DOCS_ROOT, getFilePath, handleRequest } from "../helpers/server.ts";
+import {
+  DOCS_ROOT,
+  getFilePath,
+  handleRequest,
+  startServer,
+} from "./server-adapter.ts";
 
 Deno.test("getFilePath - root URL maps to docs/index.html", () => {
   const expected = resolve(DOCS_ROOT, "index.html");
@@ -87,7 +92,7 @@ Deno.test("getFilePath - resolved path is contained within DOCS_ROOT", () => {
 // Replaced with a behavioural test that:
 //   1. Sends a path-traversal request through `handleRequest` and asserts
 //      the response is a 404 with no file contents leaked.
-//   2. Spins up `Deno.serve` on `127.0.0.1`, fetches a path-traversal URL
+//   2. Starts the Python server on `127.0.0.1`, fetches a path-traversal URL
 //      over the wire, and asserts the same 404 — proving the in-process
 //      hardening survives the full request/response cycle.
 Deno.test("handleRequest returns 404 for path-traversal requests with no file contents", async () => {
@@ -129,22 +134,12 @@ Deno.test("handleRequest returns 404 for path-traversal requests with no file co
 });
 
 Deno.test("Dev server bound to 127.0.0.1 refuses path traversal over the wire", async () => {
-  const ac = new AbortController();
-  const server = Deno.serve(
-    {
-      port: 0,
-      hostname: "127.0.0.1",
-      signal: ac.signal,
-      onListen: () => {},
-    },
-    handleRequest,
-  );
+  const server = await startServer();
   try {
-    // deno-lint-ignore no-explicit-any
-    const addr = (server as any).addr as { hostname: string; port: number };
+    const addr = server.addr;
     // Sanity check: the server reports a loopback bind address. This is
     // the behavioural equivalent of the deleted source-grep —
-    // `Deno.serve` itself returns the address it actually bound.
+    // Python reports the address it actually bound.
     assertEquals(
       addr.hostname,
       "127.0.0.1",
@@ -160,7 +155,37 @@ Deno.test("Dev server bound to 127.0.0.1 refuses path traversal over the wire", 
       `Live server leaked /etc/passwd-like contents: ${body.slice(0, 120)}`,
     );
   } finally {
-    ac.abort();
-    await server.finished;
+    await server.shutdown();
+  }
+});
+
+Deno.test("Python server serves assets with MIME and cache headers", async () => {
+  const server = await startServer();
+  try {
+    const origin = `http://${server.addr.hostname}:${server.addr.port}`;
+    for (
+      const [path, mime] of [["/", "text/html"], ["/styles.css", "text/css"]]
+    ) {
+      const response = await fetch(origin + path);
+      assertEquals(response.status, 200);
+      assertEquals(response.headers.get("content-type"), mime);
+      assertEquals(
+        response.headers.get("cache-control"),
+        "no-cache, no-store, must-revalidate",
+      );
+      assertEquals(response.headers.get("pragma"), "no-cache");
+      assertEquals(response.headers.get("expires"), "0");
+      const body = await response.text();
+      const filename = path === "/" ? "index.html" : "styles.css";
+      assertEquals(body, await Deno.readTextFile(`${DOCS_ROOT}/${filename}`));
+    }
+    const response = await fetch(origin + "/index.html?v=1", {
+      method: "HEAD",
+    });
+    assertEquals(response.status, 200);
+    assertEquals(response.headers.get("content-type"), "text/html");
+    assertEquals(await response.text(), "");
+  } finally {
+    await server.shutdown();
   }
 });

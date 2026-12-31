@@ -1,12 +1,12 @@
 #!/bin/bash
 
 # Test Server Starter Script for GRQ Validation Dashboard
-# 
+#
 # This script provides an easy way to start the test server
-# 
+#
 # Usage:
-#   ./tests/start-server.sh [port]
-# 
+#   ./helpers/server.sh [port]
+#
 # Default port is 8000 if not specified.
 
 set -e
@@ -18,10 +18,10 @@ PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 # Change to project root directory
 cd "$PROJECT_ROOT"
 
-# Check if Deno is installed
-if ! command -v deno &> /dev/null; then
-    echo "❌ Error: Deno is not installed or not in PATH"
-    echo "Please install Deno from https://deno.land/"
+# Check if Python is installed
+if ! command -v python3 &> /dev/null; then
+    echo "❌ Error: Python 3 is not installed or not in PATH"
+    echo "Please install Python 3.10 or newer"
     exit 1
 fi
 
@@ -34,5 +34,5 @@ echo "🌐 Server will be available at: http://localhost:$PORT"
 echo "⏹️  Press Ctrl+C to stop the server"
 echo ""
 
-# Start the server using Deno
-deno run --allow-net --allow-read "$SCRIPT_DIR/server.ts" "$PORT" 
+# Start the server using Python
+exec python3 -B "$SCRIPT_DIR/server.py" "$PORT"

@@ -80,6 +80,7 @@ test("workflow runs deno lint, deno fmt --check and deno check", () => {
     "expected a `deno fmt --check` step",
   );
   assert.ok(has(/\bdeno check\b/), "expected a `deno check` step");
+  assert.ok(has(/^\s*deno check tests\/\*\.test\.ts\s*$/m), "type-check the remaining TypeScript entrypoints");
 });
 
 test("workflow runs deno test with coverage and uploads to Codecov", () => {
@@ -110,7 +111,7 @@ function assertPythonPermission(run) {
   assert.deepEqual(permissions, ["--allow-run=python3"], "only Python may be launched");
 }
 
-test("Deno test command permits the temporary Python version-guard adapter", () => {
+test("Deno test command permits the temporary Python port adapters", () => {
   const wf = loadWorkflow(WORKFLOW);
   const run = wf.jobs.quality.steps.find(
     (s) => s.name === "deno test (with coverage)",

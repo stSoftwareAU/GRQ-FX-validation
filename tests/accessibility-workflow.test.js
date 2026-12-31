@@ -160,3 +160,8 @@ test("accessibility scan still runs on a Develop PR", () => {
     "pull_request.branches must still select 'Develop'",
   );
 });
+
+test("accessibility workflow serves the dashboard with the Python server", () => {
+  const step = steps().find((s) => s.name === "Serve docs and run accessibility checks");
+  assert.match(step.run, /python3 -B helpers\/server\.py 8080/);
+});

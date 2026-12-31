@@ -82,7 +82,7 @@ jobs:
         # (server never comes up, pa11y errors) fail the job.
         run: |
           set -euo pipefail
-          python3 -m http.server 8080 --directory docs &
+          python3 -B helpers/server.py 8080 < /dev/null &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           for _ in $(seq 1 30); do

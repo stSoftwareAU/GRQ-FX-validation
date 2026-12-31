@@ -167,7 +167,7 @@ For local development with a one-line static server, run:
 helpers/server.sh
 ```
 
-(See `helpers/server.ts` for the Deno implementation used by the script.)
+(See `helpers/server.py` for the Python implementation used by the script.)
 
 ## Performance Metrics
 
@@ -252,9 +252,10 @@ check that every entry in `docs/index.json` resolves to a non-empty,
 parseable `predictions.json` — exactly the failure mode that produced the
 "Failed to load prediction data" screen.
 
-Python 3.10 or newer is also required: the version-guard TypeScript tests use a
-temporary adapter to exercise `helpers/version_check.py`. The CI version-guard
-job runs `scripts/check-version-bump.py` directly with the PR base SHA; see
+Python 3.10 or newer is also required: the TypeScript tests use
+temporary adapters to exercise the version guard, SBOM and server Python
+implementations. The CI version-guard job runs `scripts/check-version-bump.py`
+directly with the PR base SHA; see
 [`VERSION_SYSTEM.md`](VERSION_SYSTEM.md) for local usage.
 
 CI additionally runs Markdown lint (`.github/workflows/markdown-lint.yml`),
@@ -296,11 +297,11 @@ what the deployed PWA ships, so that when a supply-chain advisory lands the
 team can answer "which version did we deploy?" with a lookup rather than a
 hand reconstruction (issue #111).
 
-`scripts/gen-sbom.ts` derives the SBOM from the two real dependency
+`scripts/gen-sbom.py` derives the SBOM from the two real dependency
 surfaces:
 
 - the locked Deno tree in `deno.lock` (the `deno.land/std` modules that
-  back the dev server and tests), and
+  back the TypeScript tests), and
 - the CDN-loaded browser libraries (Bootstrap, Chart.js and the date-fns
   adapter) referenced from `docs/index.html` and `docs/sw.js`, including
   their Subresource Integrity digests.
@@ -308,7 +309,7 @@ surfaces:
 Generate it locally with:
 
 ```bash
-deno run --allow-read --allow-write scripts/gen-sbom.ts
+python3 -B scripts/gen-sbom.py
 ```
 
 The output `sbom.cdx.json` is a generated build artefact (git-ignored, not
@@ -319,7 +320,7 @@ publishes it via `actions/upload-artifact` (pinned to a commit SHA, with
 
 ```mermaid
 flowchart LR
-    Lock["deno.lock"] --> Gen["scripts/gen-sbom.ts"]
+    Lock["deno.lock"] --> Gen["scripts/gen-sbom.py"]
     Html["docs/index.html + docs/sw.js"] --> Gen
     Gen --> Sbom["sbom.cdx.json (CycloneDX)"]
     Sbom --> Artefact["CI upload-artifact"]
@@ -356,7 +357,7 @@ can be merged here. The gate is enforced by `renovate.json` at the
 repository root and covers:
 
 - GitHub Actions referenced from `.github/workflows/*.yml`
-- The Deno standard library imported from `helpers/server.ts`
+- The Deno standard library imported by the TypeScript tests
 - CDN-loaded browser libraries referenced from `docs/index.html` and
   `docs/sw.js`
 

@@ -129,7 +129,7 @@ test("renovate.json enables the github-actions manager", () => {
 });
 
 test("renovate.json includes a custom manager for Deno std URL imports", () => {
-  // `helpers/server.ts` imports `https://deno.land/std@<version>/...`
+  // The TypeScript tests import `https://deno.land/std@<version>/...`
   // directly. Renovate's built-in managers do not catch URL imports
   // in arbitrary `.ts` files — a customManagers entry is required so
   // the quarantine applies to this ecosystem too.
