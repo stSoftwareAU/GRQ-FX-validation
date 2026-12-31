@@ -1,8 +1,8 @@
 ## Summary
 
-Moved the 22 version-guard tests to Python unittest and removed their temporary
-TypeScript bridge. The quality gate runs Python tests locally and in CI.
-Stage 2 of six; based on the version-logic PR #191.
+Ported the SBOM generator to standard-library Python and switched `sbom.yml`.
+The existing TypeScript assertions call Python through a temporary bridge.
+Stage 3 of six, based on #192.
 
 Part of #185
 
@@ -10,72 +10,75 @@ Part of #185
 
 ### Intent and Rationale
 
-- Preserve the assertions already passing against Python while changing their
-  runner in a separate PR, as #184 requires.
+- Preserve the deployed browser inventory while moving the generator before
+  its tests, following #184: Move GRQ-FX-validation off Deno.
 
 ### Essential Design Decisions
 
-- `tests/test_version_guard.py` calls the existing Python owner directly.
-  No version-rule implementation changes in this stage.
-- `quality.sh` runs unittest before the other suites and propagates failures.
-  The now-unused Deno subprocess permission and bridge validator are removed.
+- `scripts/gen_sbom.py::build_sbom` owns assembly; `gen-sbom.py` is its CLI.
+  Components retain their identities, references, ordering and SRI hashes.
+- Deno inventory remains because Deno dependencies still exist. Missing optional
+  source files retain the old fallback; other read failures exit non-zero.
+- Generator provenance changes from `gen-sbom.ts` to `gen-sbom.py`.
 
 ### Undiscoverable Facts
 
 - Intent revalidation: unverified — reviewed Develop@6b1dcc8f66a7 — since
-  2026-12-27T02:35:42Z (issue opened). Executor REST checks resolved all eight
-  script/workflow paths: no subsequent commits; `INTENT.md` returned 404.
+  2026-12-27T02:35:42Z (issue opened). Executor REST checks of the eight actual
+  script/workflow paths found no later commits; `INTENT.md` returned 404.
   Classification: actionable. The worker check was unverified.
-- Read #184 (Move GRQ-FX-validation off Deno) and #185 (Move the version check,
-  SBOM and local server to Python). Independent agents were not dispatched:
-  this executor was explicitly instructed not to delegate.
+- Read #185: Move the version check, SBOM and local server to Python.
+  PR #189 combined the ports; this stack separates logic and runner changes.
+  Independent agents were not dispatched under the no-delegation instruction.
 
 ## Evidence
 
-CLI/test tooling changes; the HTML diff changes release stamps only.
+CLI changes; HTML edits are release stamps only.
 
 ```mermaid
 flowchart LR
-    CI[CI quality job] --> Gate[quality.sh]
-    Local[Local check] --> Gate
-    Gate --> Unit[Python unittest]
-    Unit --> Owner[version_check.py]
+    Lock[deno.lock] --> Gen[Python generator]
+    Browser[HTML and service worker] --> Gen
+    Gen --> SBOM[CycloneDX artefact]
+    TS[Existing TypeScript assertions] --> Bridge[Test bridge] --> Gen
 ```
+
+- Ran both generators against identical current inputs: their four complete
+  component records match exactly, including all three browser records, names,
+  versions, references, order and SHA-384 values. No Deno inventory was removed.
 
 ## Acceptance Criteria
 
 - **partial** — The existing tests for each pass against the Python. — evidence:
-  `tests/test_version_guard.py`: 22 passed — reason: the SBOM and server ports
-  and their unittest migrations remain in stages 3–6.
+  `tests/gen-sbom.test.ts`: 20 passed; `tests/test_version_guard.py`: 22 passed
+  — reason: server logic and the SBOM/server unittest migrations remain.
 - **met** — A pull request with no version change is still refused. — evidence:
   `tests/version-guard-workflow.test.js::workflow command refuses an app-shell change without a bump`.
-- **missing** — The browser part of the SBOM is unchanged. — reason: the Python
-  SBOM comparison remains in stage 3.
+- **met** — The browser part of the SBOM is unchanged. — evidence: exact
+  old/new generator comparison above and `tests/gen-sbom.test.ts`.
 
 ## Standards Review
 
-- Direct checks: all 22 migrated cases retain their behavioural assertions;
-  standard-library unittest, isolated Git fixtures, failure propagation and
-  explicit staged paths. No independent review claimed.
+- Direct checks: standard-library imports, retired implementation removed,
+  Python-only bridge permission, no changed dependency lock, explicit staged
+  allowlisted paths. No independent review claimed.
 
 ## Test Plan
 
-- `tests/test_version_guard.py`: 22 passed, including all original 21 cases
-  plus the malformed long-input case from stage 1. These are existing contracts,
-  expected green against the stage-1 Python owner before the runner removal.
-- Removed `tests/version-bump-guard.test.ts` and `tests/version-check-adapter.ts`
-  after their assertions were transferred. No behaviour assertion was dropped.
-- Removed only the obsolete bridge-permission validator from
-  `tests/deno-quality-workflow.test.js`; its workflow checks remain.
-- `tests/quality-sh-deno-gate.test.js` preserves local/CI Deno dispatch checks,
-  now stubs Python too, asserts Python runs in both modes and verifies a Python
-  failure stops later suites. Fixture directories are cleaned up.
-- Targeted Node checks: 27 passed across the quality dispatch, version workflow
-  and Deno workflow files. Deno lint/fmt, actionlint, ShellCheck and diff checks passed.
+- All 19 baseline SBOM tests passed on TypeScript, failed through the bridge
+  before Python existed, then passed on Python. All original assertions remain
+  except the tool-name expectation, updated for truthful generator provenance.
+- Added long malformed inputs for the SBOM patterns; the tag scan excludes
+  nested `<` starts to avoid rescanning unterminated tags. 20 TypeScript cases pass.
+- `tests/sbom-workflow.test.js`: preserves artefact, trigger, permission, pin,
+  checkout, timeout and concurrency checks. Replaces obsolete Deno setup checks
+  with Python invocation checks, including negative and wrapped commands.
+- Targeted SBOM/Deno workflow checks: 26 passed. Deno lint/fmt/type check,
+  actionlint and diff checks passed.
 - Full `timeout 1020 env -u CI ./quality.sh < /dev/null`: passed, 22 Python,
-  346 Node and 74 Deno tests.
+  348 Node and 75 Deno tests.
 
 ## Merge verification
 
 Hosted CI and independent review pending. Skipped: reviewer agents (no
- delegation requested). Remaining scope: stages 3–6; no other known local risk.
+ delegation requested). Remaining scope: stages 4–6; no other known local risk.
