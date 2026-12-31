@@ -25,6 +25,8 @@ permissions:
 
 jobs:
   quality:
+    permissions:
+      contents: read
     name: Deno Lint, Format and Type Check
     runs-on: ubuntu-latest
     # Issue #39: deno lint/fmt/check over helpers/ + tests/*.ts finish
@@ -67,7 +69,7 @@ jobs:
         run: |
           set -euo pipefail
           deno test --frozen \
-            --allow-read --allow-env --allow-net=127.0.0.1 \
+            --allow-read --allow-env --allow-run=python3 --allow-net=127.0.0.1 \
             --coverage=cov_profile \
             tests/*.test.ts
 

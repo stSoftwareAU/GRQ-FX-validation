@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Generate the CycloneDX SBOM with standard-library Python, preserving browser
+  checksums and the remaining Deno inventory; input and output errors fail CI.
+
 ### Added
 
 - `CONTRIBUTING.md` says which failures get a blameless incident review, what it

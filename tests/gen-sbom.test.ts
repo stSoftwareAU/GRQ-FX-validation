@@ -2,7 +2,7 @@
 //
 // The GRQ FX Validation Dashboard is a continuously-deployed PWA, but
 // nothing produced a Software Bill of Materials describing what is
-// actually shipped. scripts/gen-sbom.ts derives a CycloneDX SBOM from
+// actually shipped. scripts/gen-sbom.py derives a CycloneDX SBOM from
 // the locked Deno dependency tree (deno.lock) and the CDN libraries
 // referenced from docs/. These tests call the real generator functions
 // with representative inputs and assert on the resulting CycloneDX
@@ -25,7 +25,7 @@ import {
   parseCdnComponents,
   parseDenoLockComponents,
   sriToHash,
-} from "../scripts/gen-sbom.ts";
+} from "./sbom-adapter.ts";
 
 // --------------------------------------------------------------------
 // denoModuleIdentity
@@ -265,7 +265,7 @@ Deno.test("buildSbom - produces a valid CycloneDX document", () => {
   assertEquals(sbom.metadata.component.version, "1.0.110");
   assertEquals(sbom.metadata.component.type, "application");
   // The tool that generated the SBOM is recorded for provenance.
-  assert(sbom.metadata.tools.some((t) => t.name === "gen-sbom.ts"));
+  assert(sbom.metadata.tools.some((t) => t.name === "gen-sbom.py"));
 
   // One deno_std component + one CDN component.
   assertEquals(sbom.components.length, 2);
@@ -304,4 +304,12 @@ Deno.test("buildSbom - components are sorted deterministically by bom-ref", () =
   );
   const refs = a.components.map((c) => c["bom-ref"]);
   assertEquals([...refs].sort(), refs);
+});
+
+Deno.test("parseCdnComponents - ignores a long non-CDN URL token", () => {
+  assertEquals(parseCdnComponents("https://" + "a".repeat(60000) + '"'), []);
+  assertEquals(
+    parseCdnComponents('"https://unpkg.com/widget@1.0.0/a.js"')[0].name,
+    "widget",
+  );
 });

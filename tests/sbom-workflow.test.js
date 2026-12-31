@@ -14,7 +14,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { loadWorkflow, workflowPath } from "./_workflow-yaml.js";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { loadWorkflow, parseYaml, workflowPath } from "./_workflow-yaml.js";
 
 const WORKFLOW = "sbom.yml";
 const SHA_RE = /^[0-9a-f]{40}$/;
@@ -67,7 +70,6 @@ test("workflow uses pinned commit SHAs for every third-party action", () => {
   const steps = wf.jobs.sbom.steps;
   const required = [
     "actions/checkout",
-    "denoland/setup-deno",
     "actions/upload-artifact",
   ];
   for (const action of required) {
@@ -84,26 +86,103 @@ test("workflow uses pinned commit SHAs for every third-party action", () => {
   }
 });
 
-test("workflow reads the Deno version from .deno-version", () => {
+function fixture(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "sbom-workflow-"));
+  t.after(() => fs.rmSync(root, { recursive: true }));
+  for (const dir of ["scripts", "helpers", "docs"]) fs.mkdirSync(path.join(root, dir));
+  for (const file of ["scripts/gen-sbom.py", "helpers/version_check.py"]) {
+    fs.copyFileSync(file, path.join(root, file));
+  }
+  fs.writeFileSync(path.join(root, "deno.lock"), JSON.stringify({remote: {
+    "https://deno.land/x/widget@1.2.3/a.ts": "a",
+    "https://deno.land/x/widget@1.2.3/b.ts": "b",
+  }}));
+  fs.writeFileSync(path.join(root, "docs/index.js"), 'const VERSION = "9.9.8";');
+  fs.writeFileSync(path.join(root, "docs/index.html"),
+    '<script src="https://cdn.jsdelivr.net/npm/widget@2.0.0/a.js" integrity="sha256-YWJj"></script>');
+  fs.writeFileSync(path.join(root, "docs/sw.js"), '"https://cdn.jsdelivr.net/npm/widget@2.0.0/a.js"');
+  return root;
+}
+
+function generate(wf, root) {
+  const step = wf.jobs.sbom.steps.find((s) => s.name === "Generate SBOM");
+  assert.equal(typeof step?.run, "string", "missing Generate SBOM command");
+  return spawnSync("bash", ["-euo", "pipefail", "-c", step.run], {
+    cwd: root, encoding: "utf8", timeout: 10000, stdio: ["ignore", "pipe", "pipe"],
+  });
+}
+
+function assertGenerated(wf, root) {
+  const result = generate(wf, root);
+  assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+  const sbom = JSON.parse(fs.readFileSync(path.join(root, "sbom.cdx.json"), "utf8"));
+  assert.equal(sbom.metadata.component.version, "9.9.8");
+  assert.deepEqual(sbom.components, [
+    {type: "library", name: "deno.land/x/widget", version: "1.2.3",
+      "bom-ref": "deno.land/x/widget@1.2.3",
+      externalReferences: [{type: "distribution", url: "https://deno.land/x/widget@1.2.3/"}]},
+    {type: "library", name: "widget", version: "2.0.0", purl: "pkg:npm/widget@2.0.0",
+      "bom-ref": "pkg:npm/widget@2.0.0", hashes: [{alg: "SHA-256", content: "616263"}]},
+  ]);
+}
+
+test("workflow generates the SBOM using Python without a Deno setup", (t) => {
   const wf = loadWorkflow(WORKFLOW);
-  const step = wf.jobs.sbom.steps.find(
-    (s) => typeof s.uses === "string" &&
-      s.uses.startsWith("denoland/setup-deno@"),
-  );
-  assert.ok(step.with, "setup-deno step must declare a `with:` block");
-  assert.equal(step.with["deno-version-file"], ".deno-version");
-  assert.ok(!("deno-version" in step.with), "setup-deno must not set deno-version");
+  assert.equal(wf.jobs.sbom.steps.some((s) => s.uses?.startsWith("denoland/setup-deno@")), false);
+  assertGenerated(wf, fixture(t));
 });
 
-test("workflow generates the SBOM via the Deno generator script", () => {
+test("workflow command works in a literal block with intervening comments", (t) => {
+  const wf = parseYaml(`jobs:
+  sbom:
+    steps:
+      # Generation uses the standard library.
+      # Comments and layout do not change execution.
+      - name: Generate SBOM
+        run: |
+          set -euo pipefail
+          python3 -B scripts/gen-sbom.py < /dev/null
+`);
+  assertGenerated(wf, fixture(t));
+});
+
+test("workflow generation rejects retired, commented, missing or unsuccessful wiring", (t) => {
+  for (const command of [
+    "python3 -B scripts/gen-sbom.ts", "# python3 -B scripts/gen-sbom.py", "echo scripts/gen-sbom.py", "exit 1",
+  ]) {
+    const wf = loadWorkflow(WORKFLOW);
+    wf.jobs.sbom.steps.find((s) => s.name === "Generate SBOM").run = command;
+    assert.throws(() => assertGenerated(wf, fixture(t)));
+  }
   const wf = loadWorkflow(WORKFLOW);
-  const runs = wf.jobs.sbom.steps
-    .map((s) => s.run)
-    .filter((r) => typeof r === "string");
-  assert.ok(
-    runs.some((r) => /scripts\/gen-sbom\.ts/.test(r) && /\bdeno run\b/.test(r)),
-    "expected a step that runs scripts/gen-sbom.ts with `deno run`",
-  );
+  wf.jobs.sbom.steps = wf.jobs.sbom.steps.filter((s) => s.name !== "Generate SBOM");
+  assert.throws(() => assertGenerated(wf, fixture(t)), /missing Generate SBOM command/);
+});
+
+test("workflow fails visibly on input, JSON and output errors", (t) => {
+  for (const file of ["deno.lock", "docs/index.html", "docs/sw.js", "docs/index.js"]) {
+    const root = fixture(t);
+    fs.unlinkSync(path.join(root, file));
+    const result = generate(loadWorkflow(WORKFLOW), root);
+    assert.equal(result.status, 1);
+    assert.ok(result.stderr.includes("[gen-sbom] Failed:"));
+    assert.ok(result.stderr.includes(file));
+    assert.equal(fs.existsSync(path.join(root, "sbom.cdx.json")), false);
+  }
+  for (const text of ["{broken", "[]", '{"remote": []}']) {
+    const root = fixture(t);
+    fs.writeFileSync(path.join(root, "deno.lock"), text);
+    const result = generate(loadWorkflow(WORKFLOW), root);
+    assert.equal(result.status, 1);
+    assert.ok(result.stderr.includes("[gen-sbom] Failed:"));
+    assert.equal(fs.existsSync(path.join(root, "sbom.cdx.json")), false);
+  }
+  const root = fixture(t);
+  fs.mkdirSync(path.join(root, "sbom.cdx.json"));
+  const result = generate(loadWorkflow(WORKFLOW), root);
+  assert.equal(result.status, 1);
+  assert.ok(result.stderr.includes("Is a directory"));
+  assertGenerated(loadWorkflow(WORKFLOW), fixture(t));
 });
 
 test("workflow uploads the generated SBOM artefact", () => {
@@ -143,7 +222,7 @@ test("workflow grants read-only contents and no write scopes", () => {
 // Issue #129: actions/checkout writes GITHUB_TOKEN into .git/config as an
 // auth header by default, where any later step in the job — a compromised
 // dependency, an injected script — can read it and act as the token. The
-// sbom job only reads the checked-out tree (it runs scripts/gen-sbom.ts and
+// sbom job only reads the checked-out tree (it runs scripts/gen-sbom.py and
 // uploads the result as an artefact); it never pushes back to the repository
 // and fetches no private submodules, so the credential must not reach disk.
 test("sbom job checkout does not persist the workflow token (issue #129)", () => {
