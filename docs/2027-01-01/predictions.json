@@ -1,7 +1,7 @@
 {
   "date": "2027-01-01",
-  "timestamp": "2026-12-31T19:37:03.148Z",
-  "totalPredictions": 47,
+  "timestamp": "2026-12-31T19:37:03.626Z",
+  "totalPredictions": 48,
   "complete": false,
   "results": [
     {
@@ -1504,6 +1504,38 @@
           "days": 365,
           "predictedRate": 32.86231832755995,
           "predictedChangePercent": -3.317686591468253
+        }
+      ],
+      "predictionDate": "2027-01-01T00:00:00.000Z"
+    },
+    {
+      "pair": "USDTRY",
+      "currentRate": 51.7073,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 52.938494047803005,
+          "predictedChangePercent": 2.3810836145051395
+        },
+        {
+          "days": 90,
+          "predictedRate": 75.15277948645915,
+          "predictedChangePercent": 45.34268756337915
+        },
+        {
+          "days": 180,
+          "predictedRate": 85.7740097680623,
+          "predictedChangePercent": 65.88375290928418
+        },
+        {
+          "days": 270,
+          "predictedRate": 53.55985362335407,
+          "predictedChangePercent": 3.582769982872974
+        },
+        {
+          "days": 365,
+          "predictedRate": 70.53071715853741,
+          "predictedChangePercent": 36.40379048710225
         }
       ],
       "predictionDate": "2027-01-01T00:00:00.000Z"
