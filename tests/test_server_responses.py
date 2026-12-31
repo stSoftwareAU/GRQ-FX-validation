@@ -13,7 +13,7 @@ from helpers import server
 class ServerResponseTests(unittest.TestCase):
     def test_read_failure_is_generic_500_with_text_type(self):
         with tempfile.TemporaryDirectory(prefix="server-read-") as temporary:
-            root = Path(temporary)
+            root = Path(temporary).resolve()
             (root / "styles.css").write_bytes(b"body {}")
             with patch.object(server, "DOCS_ROOT", str(root)):
                 with patch.object(Path, "read_bytes", side_effect=PermissionError("private diagnostic")):

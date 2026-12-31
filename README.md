@@ -167,7 +167,12 @@ For local development with a one-line static server, run:
 helpers/server.sh
 ```
 
-(See `helpers/server.py` for the Python implementation used by the script.)
+The launcher runs `helpers/server.py` with Python 3.10+ and no third-party
+packages. It binds to `127.0.0.1` on port 8000 by default; pass a port to the
+launcher to change it. `/`, `/docs/` and `/index.html` serve the dashboard.
+Server contracts run under unittest in `tests/test_server.py`,
+`tests/test_server_http.py` and `tests/test_server_responses.py`, including real
+HTTP requests through both the CLI and shell launcher.
 
 ## Performance Metrics
 
