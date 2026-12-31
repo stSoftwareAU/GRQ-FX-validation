@@ -213,3 +213,24 @@ test("deno.json scopes lint and fmt to Deno-only paths", () => {
     "deno.json fmt.include must list the Deno source directories",
   );
 });
+
+function validatePythonBridgePermission(workflow) {
+  const command = workflow.jobs.quality.steps.find((step) =>
+    typeof step.run === "string" && step.run.includes("deno test")
+  ).run;
+  assert.match(command, /(?:^|\s)--allow-run=python3(?:\s|$)/);
+  assert.doesNotMatch(command, /(?:^|\s)--allow-run(?:\s|$)/);
+}
+
+test("Deno bridge permits only the Python subprocess", () => {
+  const workflow = loadWorkflow(WORKFLOW);
+  validatePythonBridgePermission(workflow);
+  for (const permission of ["", "--allow-run", "--allow-run=git"]) {
+    const invalid = structuredClone(workflow);
+    const step = invalid.jobs.quality.steps.find((s) =>
+      typeof s.run === "string" && s.run.includes("deno test")
+    );
+    step.run = step.run.replace("--allow-run=python3", permission);
+    assert.throws(() => validatePythonBridgePermission(invalid), assert.AssertionError);
+  }
+});

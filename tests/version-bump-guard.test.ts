@@ -1,6 +1,6 @@
 // Tests for the PWA version-bump guard (issue #65).
 //
-// These exercise the real pure functions in helpers/version_check.ts with
+// These exercise the real pure functions in helpers/version_check.py with
 // fixture file contents and assert on the returned results — no source
 // grepping. A separate test loads the actual docs/ shell files and asserts
 // they are mutually consistent; that test is the regression guard for the
@@ -24,7 +24,7 @@ import {
   isAppShellFile,
   isValidSemver,
   type ShellFiles,
-} from "../helpers/version_check.ts";
+} from "./version-check-adapter.ts";
 
 const REPO_ROOT = new URL("../", import.meta.url).pathname;
 
@@ -263,4 +263,20 @@ Deno.test("live docs/ shell files carry a single mutually-consistent version", a
   // Sanity: we really did discover references across all four files.
   const refs = collectVersionRefs(files);
   assert(refs.length >= 8, `expected many version refs, saw ${refs.length}`);
+});
+
+Deno.test("version patterns reject long malformed inputs", () => {
+  const long = "a".repeat(20000);
+  const digits = "1".repeat(20000);
+  assertFalse(isValidSemver(`${digits}.2.x`));
+  for (
+    const content of [
+      `const ${" ".repeat(20000)}!`,
+      `${long}.js?x=1.2.3`,
+      `<span id="version">${" ".repeat(20000)}!`,
+      `grq-fx-${long}!`,
+    ]
+  ) {
+    assertEquals(extractVersionRefs("hostile", content), []);
+  }
 });
