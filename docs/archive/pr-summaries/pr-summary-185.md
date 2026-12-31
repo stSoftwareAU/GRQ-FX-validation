@@ -1,8 +1,8 @@
 ## Summary
 
-Ported the version guard to standard-library Python. The existing TypeScript
-assertions call Python through a temporary test bridge. CI runs the Python CLI.
-This is stage 1 of the six-PR migration required by #184.
+Moved the 22 version-guard tests to Python unittest and removed their temporary
+TypeScript bridge. The quality gate runs Python tests locally and in CI.
+Stage 2 of six; based on the version-logic PR #191.
 
 Part of #185
 
@@ -10,78 +10,72 @@ Part of #185
 
 ### Intent and Rationale
 
-- Keep the logic port separate from the test port so the existing assertions
-  check the replacement before their runner changes.
+- Preserve the assertions already passing against Python while changing their
+  runner in a separate PR, as #184 requires.
 
 ### Essential Design Decisions
 
-- `helpers/version_check.py::evaluate_bump` owns the bump decision. The bridge
-  contains transport and types only; the retired TypeScript owners are removed.
-- Missing base-version content retains the existing exemption. Git failures
-  return non-zero; empty and option-like bases are refused before invoking Git.
-- Subsequent stages use stacked `milestone/issue-185-*` branches so each diff
-  contains one stage and CI selects the target branch.
+- `tests/test_version_guard.py` calls the existing Python owner directly.
+  No version-rule implementation changes in this stage.
+- `quality.sh` runs unittest before the other suites and propagates failures.
+  The now-unused Deno subprocess permission and bridge validator are removed.
 
 ### Undiscoverable Facts
 
 - Intent revalidation: unverified — reviewed Develop@6b1dcc8f66a7 — since
-  2026-12-27T02:35:42Z (issue opened). The worker had not resolved the paths.
-  Executor REST queries for all eight actual script/workflow paths and
-  `INTENT.md` returned no subsequent commits; the contents API returned 404
-  for `INTENT.md`. Classification: actionable.
-- Read #184: Move GRQ-FX-validation off Deno; #185: Move the version check,
-  SBOM and local server to Python. PR #189 feedback includes a reproduced
-  in-root symlink MIME regression, reserved for the server stage.
-- GraphQL reads were rate-limited; REST reads succeeded. Independent reviewer
-  agents were not dispatched because this executor was instructed not to delegate.
+  2026-12-27T02:35:42Z (issue opened). Executor REST checks resolved all eight
+  script/workflow paths: no subsequent commits; `INTENT.md` returned 404.
+  Classification: actionable. The worker check was unverified.
+- Read #184 (Move GRQ-FX-validation off Deno) and #185 (Move the version check,
+  SBOM and local server to Python). Independent agents were not dispatched:
+  this executor was explicitly instructed not to delegate.
 
 ## Evidence
 
-CLI changes and release-stamp-only HTML edits; no visual behaviour changed.
+CLI/test tooling changes; the HTML diff changes release stamps only.
 
 ```mermaid
 flowchart LR
-    CI[ci.yml] --> CLI[Python guard]
-    TS[Existing TypeScript tests] --> Bridge[Test-only bridge]
-    CLI --> Owner[version_check.py]
-    Bridge --> Owner
+    CI[CI quality job] --> Gate[quality.sh]
+    Local[Local check] --> Gate
+    Gate --> Unit[Python unittest]
+    Unit --> Owner[version_check.py]
 ```
 
 ## Acceptance Criteria
 
 - **partial** — The existing tests for each pass against the Python. — evidence:
-  `tests/version-bump-guard.test.ts`: 22 passed — reason: SBOM and server logic
-  ports and the three unittest ports remain in the following five stages.
+  `tests/test_version_guard.py`: 22 passed — reason: the SBOM and server ports
+  and their unittest migrations remain in stages 3–6.
 - **met** — A pull request with no version change is still refused. — evidence:
   `tests/version-guard-workflow.test.js::workflow command refuses an app-shell change without a bump`.
-- **missing** — The browser part of the SBOM is unchanged. — reason: comparison
-  against the Python replacement belongs to the SBOM logic stage.
+- **missing** — The browser part of the SBOM is unchanged. — reason: the Python
+  SBOM comparison remains in stage 3.
 
 ## Standards Review
 
-- Direct checks: standard-library imports, argument-list subprocess calls,
-  least-privilege Python bridge permission, preserved TypeScript assertions,
-  explicit staged paths and retired-owner removal. No independent review claimed.
+- Direct checks: all 22 migrated cases retain their behavioural assertions;
+  standard-library unittest, isolated Git fixtures, failure propagation and
+  explicit staged paths. No independent review claimed.
 
 ## Test Plan
 
-- Baseline: all 21 original version tests passed. Redirecting them to the bridge
-  before Python existed failed with ImportError; after implementation 22 passed.
-- Retained all original assertions in `tests/version-bump-guard.test.ts`; added
-  long malformed cases for the version patterns. Only import wiring changed.
-- `tests/version-guard-workflow.test.js` retains PR-event and full-history
-  checks; its command check now requires Python and a quoted base SHA. Added
-  real Git fixture tests for no bump, consistent bump, inconsistency, missing
-  base (including the Git cause), invalid bases and non-shell changes.
-- `tests/deno-quality-workflow.test.js` adds positive and negative checks for
-  the Python-only subprocess permission. Both affected Node files: 24 passed.
-- `timeout 1020 env -u CI ./quality.sh < /dev/null`: passed, 346 Node and 96
-  Deno tests. Deno lint, format and targeted type checks, actionlint on both
-  changed workflows, ShellCheck and `git diff --check` passed.
-- No twinned version-rule owner remains; workflow command checks are updated.
+- `tests/test_version_guard.py`: 22 passed, including all original 21 cases
+  plus the malformed long-input case from stage 1. These are existing contracts,
+  expected green against the stage-1 Python owner before the runner removal.
+- Removed `tests/version-bump-guard.test.ts` and `tests/version-check-adapter.ts`
+  after their assertions were transferred. No behaviour assertion was dropped.
+- Removed only the obsolete bridge-permission validator from
+  `tests/deno-quality-workflow.test.js`; its workflow checks remain.
+- `tests/quality-sh-deno-gate.test.js` preserves local/CI Deno dispatch checks,
+  now stubs Python too, asserts Python runs in both modes and verifies a Python
+  failure stops later suites. Fixture directories are cleaned up.
+- Targeted Node checks: 27 passed across the quality dispatch, version workflow
+  and Deno workflow files. Deno lint/fmt, actionlint, ShellCheck and diff checks passed.
+- Full `timeout 1020 env -u CI ./quality.sh < /dev/null`: passed, 22 Python,
+  346 Node and 74 Deno tests.
 
 ## Merge verification
 
-Hosted CI and independent review remain pending. Skipped: reviewer agents
-(no delegation requested). Remaining acceptance scope: the other five stages;
-no other known risk from the local checks.
+Hosted CI and independent review pending. Skipped: reviewer agents (no
+ delegation requested). Remaining scope: stages 3–6; no other known local risk.
