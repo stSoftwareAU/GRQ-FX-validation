@@ -1,7 +1,7 @@
 {
   "date": "2027-01-01",
-  "timestamp": "2026-12-31T19:37:00.375Z",
-  "totalPredictions": 41,
+  "timestamp": "2026-12-31T19:37:00.848Z",
+  "totalPredictions": 42,
   "complete": false,
   "results": [
     {
@@ -1312,6 +1312,38 @@
           "days": 365,
           "predictedRate": 66.99249747823707,
           "predictedChangePercent": 4.512476565112455
+        }
+      ],
+      "predictionDate": "2027-01-01T00:00:00.000Z"
+    },
+    {
+      "pair": "USDPLN",
+      "currentRate": 4.1918,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 4.162951497829949,
+          "predictedChangePercent": -0.6882127527565938
+        },
+        {
+          "days": 90,
+          "predictedRate": 3.7831512572078436,
+          "predictedChangePercent": -9.748765274873707
+        },
+        {
+          "days": 180,
+          "predictedRate": 3.6572513403256606,
+          "predictedChangePercent": -12.752246282607443
+        },
+        {
+          "days": 270,
+          "predictedRate": 3.499083404254883,
+          "predictedChangePercent": -16.525516383060182
+        },
+        {
+          "days": 365,
+          "predictedRate": 3.477016575483107,
+          "predictedChangePercent": -17.05194485702784
         }
       ],
       "predictionDate": "2027-01-01T00:00:00.000Z"
