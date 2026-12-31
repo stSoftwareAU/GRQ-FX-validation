@@ -214,22 +214,23 @@ test("deno.json scopes lint and fmt to Deno-only paths", () => {
   );
 });
 
-function assertPythonBridgePermission(wf) {
+function assertNoSubprocessPermission(wf) {
   const run = wf.jobs.quality.steps.find((s) => s.name === "deno test (with coverage)")?.run;
   assert.equal(typeof run, "string", "missing Deno test command");
   const words = run.replaceAll("\\\n", " ").trim().split(/\s+/);
-  assert.ok(words.includes("--allow-run=python3"), "Python bridge needs --allow-run=python3");
+  assert.equal(words.some((word) => word === "--allow-run" || word.startsWith("--allow-run=")), false,
+    "Deno tests no longer need subprocess permissions");
 }
 
-test("Deno workflow permits the Python SBOM bridge", () => {
-  assertPythonBridgePermission(loadWorkflow(WORKFLOW));
+test("Deno workflow needs no subprocess permission after SBOM unittest migration", () => {
+  assertNoSubprocessPermission(loadWorkflow(WORKFLOW));
 });
 
-test("Deno workflow rejects a missing or unrelated subprocess permission", () => {
-  for (const replacement of ["", "--allow-run=git"]) {
+test("Deno workflow rejects obsolete subprocess permissions", () => {
+  for (const permission of ["--allow-run=python3", "--allow-run"]) {
     const wf = loadWorkflow(WORKFLOW);
     const step = wf.jobs.quality.steps.find((s) => s.name === "deno test (with coverage)");
-    step.run = step.run.replace("--allow-run=python3", replacement);
-    assert.throws(() => assertPythonBridgePermission(wf), /Python bridge needs/);
+    step.run = step.run.replace("deno test", `deno test ${permission}`);
+    assert.throws(() => assertNoSubprocessPermission(wf), /no longer need subprocess/);
   }
 });

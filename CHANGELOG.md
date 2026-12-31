@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Move the SBOM assertions to Python unittest and remove the temporary TypeScript
+  bridge; retain parsing, checksums, deduplication and deterministic ordering.
+
 - Generate the CycloneDX SBOM with standard-library Python, preserving browser
   checksums and the remaining Deno inventory; input and output errors fail CI.
 
