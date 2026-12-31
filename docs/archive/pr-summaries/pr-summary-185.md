@@ -96,7 +96,7 @@ temporary roots, bounded process cleanup and explicit staging. No independent re
 
 ## Merge verification
 
-Published checks on this head passed: Deno quality/audit, SBOM, actionlint,
+Published checks at `d5262ce` passed: Deno quality/audit, SBOM, actionlint,
 Semgrep, dependency review, Gitleaks, Markdown lint and ShellCheck. CI/CD and
 accessibility target Develop/milestone branches, so those hosted jobs remain
 pending for the stacked PR until retargeting; local full quality passed.
