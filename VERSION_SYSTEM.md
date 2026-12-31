@@ -34,9 +34,9 @@ Python guard on every pull request. Run it locally from the repository root:
 python3 -B scripts/check-version-bump.py origin/Develop
 ```
 
-The existing TypeScript assertions call the Python owner through a temporary
-test-only bridge until the next test-port PR. Deno test commands therefore
-allow only the `python3` subprocess.
+The version assertions run directly against Python in
+`tests/test_version_guard.py`. The quality gate runs unittest locally and in CI;
+the temporary TypeScript bridge has been removed.
 
 The guard considers a file part of the **app shell** when it is a root-level
 `docs/` asset that is cache-busted on deploy: `index.html`, `index.js`,
