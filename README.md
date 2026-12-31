@@ -291,7 +291,7 @@ what the deployed PWA ships, so that when a supply-chain advisory lands the
 team can answer "which version did we deploy?" with a lookup rather than a
 hand reconstruction (issue #111).
 
-`scripts/gen-sbom.ts` derives the SBOM from the two real dependency
+`scripts/gen-sbom.py` derives the SBOM from the two real dependency
 surfaces:
 
 - the locked Deno tree in `deno.lock` (the `deno.land/std` modules that
@@ -303,7 +303,7 @@ surfaces:
 Generate it locally with:
 
 ```bash
-deno run --allow-read --allow-write scripts/gen-sbom.ts
+python3 -B scripts/gen-sbom.py
 ```
 
 The output `sbom.cdx.json` is a generated build artefact (git-ignored, not
@@ -314,7 +314,7 @@ publishes it via `actions/upload-artifact` (pinned to a commit SHA, with
 
 ```mermaid
 flowchart LR
-    Lock["deno.lock"] --> Gen["scripts/gen-sbom.ts"]
+    Lock["deno.lock"] --> Gen["scripts/gen-sbom.py"]
     Html["docs/index.html + docs/sw.js"] --> Gen
     Gen --> Sbom["sbom.cdx.json (CycloneDX)"]
     Sbom --> Artefact["CI upload-artifact"]
