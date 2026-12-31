@@ -36,7 +36,7 @@ test("workflow declares the expected name and triggers", () => {
   assert.equal(wf.name, "Accessibility");
   assert.ok(wf.on, "workflow must declare an `on:` block");
   assert.ok("pull_request" in wf.on, "workflow must run on pull_request events");
-  assert.ok("push" in wf.on, "workflow must run on push events");
+  assert.equal("push" in wf.on, false, "accessibility checks run before merge on PRs");
 });
 
 test("workflow uses pinned commit SHAs for third-party actions", () => {
@@ -159,4 +159,24 @@ test("accessibility scan still runs on a Develop PR", () => {
     true,
     "pull_request.branches must still select 'Develop'",
   );
+});
+
+function validatePythonServer(workflow) {
+  const step = workflow.jobs.accessibility.steps.find((s) => s.name === "Serve docs and run accessibility checks");
+  const lines = step.run.replace(/\\\r?\n/g, " ").split("\n").map((line) => line.trim().split(/\s+/));
+  assert.ok(lines.some((tokens) => tokens.slice(0, 4).join(" ") === "python3 -B helpers/server.py 8080"));
+}
+
+test("accessibility uses the confined Python server", () => {
+  const workflow = loadWorkflow(WORKFLOW);
+  validatePythonServer(workflow);
+  for (const command of ["", "python3 -m http.server 8080 --directory docs &", "deno run helpers/server.ts 8080 &"]) {
+    const invalid = structuredClone(workflow);
+    invalid.jobs.accessibility.steps.find((s) => s.name === "Serve docs and run accessibility checks").run = command;
+    assert.throws(() => validatePythonServer(invalid), assert.AssertionError);
+  }
+  const wrapped = structuredClone(workflow);
+  wrapped.jobs.accessibility.steps.find((s) => s.name === "Serve docs and run accessibility checks").run =
+    "python3 \\\n -B helpers/server.py 8080 &";
+  validatePythonServer(wrapped);
 });

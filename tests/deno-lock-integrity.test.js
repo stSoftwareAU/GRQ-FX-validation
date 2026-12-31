@@ -1,8 +1,8 @@
 // Regression tests for the Deno lockfile integrity gate (issue #57).
 //
 // The repository imports the Deno standard library directly from
-// `https://deno.land/std@<ver>/...` from `helpers/server.ts` and from
-// several test files under `tests/*.test.ts`. Version-pinning the URL
+// `https://deno.land/std@<ver>/...` from the remaining
+// test files under `tests/*.test.ts`. Version-pinning the URL
 // is not enough on its own: without a committed `deno.lock` the build
 // will silently accept any bytes served for that URL, so a hijack of
 // `deno.land/std`, a DNS detour, or a transparent proxy could replace
@@ -11,7 +11,7 @@
 // These tests assert the integrity floor:
 //
 //   1. A `deno.lock` exists at the repo root, is committed, and pins
-//      every HTTPS std import found in `helpers/` and `tests/*.test.ts`
+//      every HTTPS std import found in `tests/*.test.ts`
 //      with a 64-character SHA-256 hash.
 //   2. `quality.sh` runs the Deno test step with the `--frozen` flag so
 //      a drift between source URLs and the lockfile is a CI failure,
@@ -41,7 +41,6 @@ function readFile(p) {
 
 function collectStdImports() {
   const files = [
-    "helpers/server.ts",
     ...fs
       .readdirSync(path.join(REPO_ROOT, "tests"))
       .filter((f) => f.endsWith(".test.ts"))
@@ -93,12 +92,12 @@ test("every deno.land/std URL imported by the project is pinned in deno.lock", (
   const used = collectStdImports();
   assert.ok(
     used.size > 0,
-    "expected at least one https://deno.land/std@... import (helpers/server.ts or tests/*.test.ts)",
+    "expected at least one https://deno.land/std@... import (tests/*.test.ts)",
   );
   for (const url of used) {
     assert.ok(
       pinned.has(url),
-      `import ${url} is not pinned in deno.lock — run \`deno cache helpers/server.ts tests/*.test.ts\` to refresh the lockfile`,
+      `import ${url} is not pinned in deno.lock — run \`deno cache tests/*.test.ts\` to refresh the lockfile`,
     );
   }
 });
