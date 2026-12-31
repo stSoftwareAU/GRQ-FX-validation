@@ -103,6 +103,31 @@ test("workflow runs deno test with coverage and uploads to Codecov", () => {
   assert.equal(codecov.with.fail_ci_if_error, false);
 });
 
+function assertPythonPermission(run) {
+  const permissions = run.split(/\s+/).filter(
+    (token) => token === "--allow-run" || token.startsWith("--allow-run="),
+  );
+  assert.deepEqual(permissions, ["--allow-run=python3"], "only Python may be launched");
+}
+
+test("Deno test command permits the temporary Python version-guard adapter", () => {
+  const wf = loadWorkflow(WORKFLOW);
+  const run = wf.jobs.quality.steps.find(
+    (s) => s.name === "deno test (with coverage)",
+  ).run;
+  assertPythonPermission(run);
+});
+
+test("adapter permission validation rejects missing or broader subprocess access", () => {
+  for (const run of [
+    "deno test tests/*.test.ts",
+    "deno test --allow-run tests/*.test.ts",
+    "deno test --allow-run=python3,git tests/*.test.ts",
+  ]) {
+    assert.throws(() => assertPythonPermission(run), /only Python may be launched/);
+  }
+});
+
 test("workflow uses least-privilege permissions", () => {
   const wf = loadWorkflow(WORKFLOW);
   const top = wf.permissions ?? {};

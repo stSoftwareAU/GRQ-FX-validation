@@ -1,7 +1,7 @@
 // Tests for the PWA version-bump guard (issue #65).
 //
-// These exercise the real pure functions in helpers/version_check.ts with
-// fixture file contents and assert on the returned results — no source
+// These exercise helpers/version_check.py via a temporary adapter, with fixture
+// file contents, and assert on the returned results — no source
 // grepping. A separate test loads the actual docs/ shell files and asserts
 // they are mutually consistent; that test is the regression guard for the
 // "fix the stale version" half of the issue.
@@ -24,7 +24,7 @@ import {
   isAppShellFile,
   isValidSemver,
   type ShellFiles,
-} from "../helpers/version_check.ts";
+} from "./version-check-adapter.ts";
 
 const REPO_ROOT = new URL("../", import.meta.url).pathname;
 
@@ -139,6 +139,20 @@ Deno.test("extractVersionRefs - yields nothing for a versionless file", () => {
     extractVersionRefs("docs/styles.css", "body { color: red; }"),
     [],
   );
+});
+
+Deno.test("version patterns reject long malformed references", () => {
+  assertFalse(isValidSemver("1".repeat(100_000) + "!"));
+  for (
+    const content of [
+      "const " + " ".repeat(100_000) + 'VERSION = "unterminated',
+      "x".repeat(100_000) + ".js?v=1.2.x",
+      '<span id="version">' + " ".repeat(100_000) + "1.2.x</span>",
+      "grq-fx-" + "a".repeat(100_000) + "-v1.2.x",
+    ]
+  ) {
+    assertEquals(extractVersionRefs("docs/index.html", content), []);
+  }
 });
 
 // ---------------------------------------------------------------------------

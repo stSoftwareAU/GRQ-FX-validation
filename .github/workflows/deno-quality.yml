@@ -63,11 +63,12 @@ jobs:
       # The codecov-action is a no-op when no test files are found.
       # --frozen mirrors quality.sh so URL imports remain integrity
       # pinned via deno.lock (Issue #57).
+      # The temporary version-guard adapter needs Python subprocess access.
       - name: deno test (with coverage)
         run: |
           set -euo pipefail
           deno test --frozen \
-            --allow-read --allow-env --allow-net=127.0.0.1 \
+            --allow-read --allow-env --allow-net=127.0.0.1 --allow-run=python3 \
             --coverage=cov_profile \
             tests/*.test.ts
 

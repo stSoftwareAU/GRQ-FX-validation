@@ -252,6 +252,11 @@ check that every entry in `docs/index.json` resolves to a non-empty,
 parseable `predictions.json` — exactly the failure mode that produced the
 "Failed to load prediction data" screen.
 
+Python 3.10 or newer is also required: the version-guard TypeScript tests use a
+temporary adapter to exercise `helpers/version_check.py`. The CI version-guard
+job runs `scripts/check-version-bump.py` directly with the PR base SHA; see
+[`VERSION_SYSTEM.md`](VERSION_SYSTEM.md) for local usage.
+
 CI additionally runs Markdown lint (`.github/workflows/markdown-lint.yml`),
 ShellCheck (`.github/workflows/shellcheck.yml`), actionlint
 (`.github/workflows/actionlint.yml`), Gitleaks

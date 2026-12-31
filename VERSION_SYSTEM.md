@@ -4,7 +4,7 @@ This project uses an automated version incrementing system similar to the one in
 
 ## How it Works
 
-1. **Version Variable**: The `VERSION` constant is defined in `docs/index.html` and is used to:
+1. **Version Variable**: The `VERSION` constant is defined in `docs/index.js` and is used to:
    - Set the page title with version number
    - Display the version at the bottom of the page
    - Force browser cache refresh for JS/CSS files
@@ -19,8 +19,9 @@ This project uses an automated version incrementing system similar to the one in
 - `docs/index.js` - Contains VERSION constant and all JavaScript functionality
 - `docs/index.html` - HTML structure with version display
 - `setup-hooks.sh` - Script to install git hooks
-- `helpers/version_check.ts` - Pure logic behind the CI version-bump guard
-- `scripts/check-version-bump.ts` - Fail-only CI wrapper invoked by `ci.yml`
+- `helpers/version_check.py` - Owns version extraction, consistency and bump decisions
+- `scripts/check-version-bump.py` - Fail-only Python CLI invoked by `ci.yml`
+- `tests/version-check-adapter.ts` - Temporary bridge running the existing TypeScript assertions against Python; removed in the test-port PR
 
 ## CI Version-Bump Guard (issue #65)
 
@@ -47,13 +48,28 @@ It enforces two things:
    clear remediation message and exits non-zero. It never auto-bumps or
    commits — the developer (or the pre-commit hook) performs the bump.
 
+The CLI uses Python 3.10 or newer and the standard library. Run it from the
+repository root with the PR base SHA (or a fetched base ref):
+
+```bash
+python3 -B scripts/check-version-bump.py origin/Develop
+```
+
+CI passes the PR base SHA through `PR_BASE_SHA`. An unavailable diff fails.
+As before, a readable diff with no base version skips the not-bumped check;
+head consistency is still required, even when changes are outside the app shell.
+
 ```mermaid
 flowchart TD
-    A[PR opened/updated] --> B{App-shell file<br/>changed vs base?}
-    B -- No --> P[PASS]
-    B -- Yes --> C{All version refs<br/>mutually consistent?}
+    A[PR opened/updated] --> R{Diff available?}
+    R -- No --> E[FAIL: fetch base ref]
+    R -- Yes --> C{All version refs<br/>mutually consistent?}
     C -- No --> F[FAIL: inconsistent versions]
-    C -- Yes --> D{Version differs<br/>from base branch?}
+    C -- Yes --> B{App-shell file<br/>changed vs base?}
+    B -- No --> P[PASS]
+    B -- Yes --> V{Base version available?}
+    V -- No --> S[PASS: skip not-bumped check]
+    V -- Yes --> D{Version differs<br/>from base branch?}
     D -- No --> G[FAIL: bump the version]
     D -- Yes --> P
 ```
