@@ -1,9 +1,9 @@
 // Service Worker for GRQ FX Validation Dashboard
-// Version 1.0.112 - Correct pathname matching for data files (CSV + predictions.json)
+// Version 1.0.113 - Correct pathname matching for data files (CSV + predictions.json)
 
-const CACHE_NAME = "grq-fx-v1.0.112";
-const STATIC_CACHE_NAME = "grq-fx-static-v1.0.112";
-const DYNAMIC_CACHE_NAME = "grq-fx-dynamic-v1.0.112";
+const CACHE_NAME = "grq-fx-v1.0.113";
+const STATIC_CACHE_NAME = "grq-fx-static-v1.0.113";
+const DYNAMIC_CACHE_NAME = "grq-fx-dynamic-v1.0.113";
 
 // Files to cache immediately (static assets)
 const STATIC_ASSETS = [

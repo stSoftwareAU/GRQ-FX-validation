@@ -17,8 +17,9 @@ feedback specific, and focus on the change rather than the contributor.
 ## Toolchain
 
 The project ships as a static site with **no build step**, but the test and
-quality tooling needs two runtimes:
+quality tooling needs three runtimes:
 
+- **Python 3.10+** — standard-library scripts and unittest (`tests/test_*.py`).
 - **[Deno](https://deno.com/)** (v2.x) — runs the local dev server
   (`helpers/server.ts`) and the TypeScript test suite (`tests/*.test.ts`).
 - **[Node.js](https://nodejs.org/)** (v20+) — runs the JavaScript test suite
@@ -58,6 +59,7 @@ Pages:
 
 The gate runs:
 
+- the **Python** suite — `python3 -B -m unittest discover -s tests -p 'test_*.py'`,
 - the **Node.js** test suite — `node --test tests/*.test.js`, and
 - the **Deno** test suite — `deno test --frozen --allow-read
   --allow-net=127.0.0.1 tests/*.test.ts`.
@@ -70,7 +72,7 @@ Deno dependency audit — see the **Quality Gate** section of
 
 ### Writing tests
 
-- Put Node tests in `tests/*.test.js` and Deno tests in `tests/*.test.ts`.
+- Put Python tests in `tests/test_*.py`, Node tests in `tests/*.test.js` and Deno tests in `tests/*.test.ts`.
 - Tests must call real functions with test data and assert on the result
   (return value, exit code or side effect). Do **not** grep source text.
 - Cover the happy path, at least one error path and the relevant edge cases.

@@ -7,7 +7,7 @@
 // quality.sh a complete local entry point, quality.sh now skips its Deno
 // block when the CI environment variable is set and runs it otherwise.
 //
-// These tests exercise the real script. Stub `node` and `deno` binaries are
+// These tests exercise the real script. Stub `python3`, `node` and `deno` binaries are
 // placed first on PATH so the script runs fast and does not recurse into the
 // real test suite; each stub records that it was invoked. The Deno marker's
 // presence then tells us whether the gate ran the Deno suite.
@@ -24,15 +24,16 @@ import { spawnSync } from "node:child_process";
 const REPO_ROOT = path.resolve(process.cwd());
 const QUALITY_SH = path.join(REPO_ROOT, "quality.sh");
 
-// Build a throwaway PATH directory holding stub `node` and `deno`
+// Build a throwaway PATH directory holding stub `python3`, `node` and `deno`
 // executables that record each invocation by touching a marker file.
-function makeStubBin(markerDir) {
-  const binDir = fs.mkdtempSync(path.join(os.tmpdir(), "quality-stub-bin-"));
+function makeStubBin(markerDir, pythonExit) {
+  const binDir = path.join(markerDir, "bin");
+  fs.mkdirSync(binDir);
   const stub = (name) =>
     `#!/usr/bin/env bash\n` +
     `printf 'called\\n' >> ${path.join(markerDir, `${name}.marker`)}\n` +
-    `exit 0\n`;
-  for (const name of ["node", "deno"]) {
+    `exit ${name === "python3" ? pythonExit : 0}\n`;
+  for (const name of ["python3", "node", "deno"]) {
     const file = path.join(binDir, name);
     fs.writeFileSync(file, stub(name), { mode: 0o755 });
     fs.chmodSync(file, 0o755);
@@ -42,9 +43,9 @@ function makeStubBin(markerDir) {
 
 // Run quality.sh with the stub bin first on PATH. `ci` controls whether the
 // CI variable is exported. Returns { result, nodeCalled, denoCalled }.
-function runQuality({ ci }) {
+function runQuality({ ci, pythonExit = 0 }) {
   const markerDir = fs.mkdtempSync(path.join(os.tmpdir(), "quality-markers-"));
-  const binDir = makeStubBin(markerDir);
+  const binDir = makeStubBin(markerDir, pythonExit);
 
   // Start from a clean environment so an ambient CI/GITHUB_ACTIONS value
   // (present when this very test runs inside CI) cannot leak into the
@@ -58,17 +59,21 @@ function runQuality({ ci }) {
   const result = spawnSync("bash", [QUALITY_SH], {
     env,
     encoding: "utf8",
+    timeout: 10000,
     stdio: ["ignore", "pipe", "pipe"],
   });
 
   const nodeCalled = fs.existsSync(path.join(markerDir, "node.marker"));
   const denoCalled = fs.existsSync(path.join(markerDir, "deno.marker"));
-  return { result, nodeCalled, denoCalled };
+  const pythonCalled = fs.existsSync(path.join(markerDir, "python3.marker"));
+  fs.rmSync(markerDir, { recursive: true });
+  return { result, nodeCalled, denoCalled, pythonCalled };
 }
 
 test("quality.sh runs the Deno suite locally (CI unset)", () => {
-  const { result, nodeCalled, denoCalled } = runQuality({ ci: false });
+  const { result, nodeCalled, denoCalled, pythonCalled } = runQuality({ ci: false });
   assert.equal(result.status, 0, `quality.sh failed: ${result.stderr}`);
+  assert.ok(pythonCalled, "the Python test suite must run locally and in CI");
   assert.ok(nodeCalled, "expected the Node test suite to run locally");
   assert.ok(
     denoCalled,
@@ -77,8 +82,9 @@ test("quality.sh runs the Deno suite locally (CI unset)", () => {
 });
 
 test("quality.sh skips the Deno suite in CI (CI=true)", () => {
-  const { result, nodeCalled, denoCalled } = runQuality({ ci: true });
+  const { result, nodeCalled, denoCalled, pythonCalled } = runQuality({ ci: true });
   assert.equal(result.status, 0, `quality.sh failed: ${result.stderr}`);
+  assert.ok(pythonCalled, "the Python test suite must run locally and in CI");
   assert.ok(nodeCalled, "the Node test suite must still run in CI");
   assert.ok(
     !denoCalled,
@@ -94,4 +100,15 @@ test("quality.sh explains the CI skip on stdout", () => {
     /skip/i,
     "expected quality.sh to log that the Deno suite is skipped in CI",
   );
+});
+
+test("quality.sh stops with the Python suite failure", () => {
+  const result = runQuality({ ci: true, pythonExit: 7 });
+  assert.equal(result.result.status, 7);
+  assert.equal(result.pythonCalled, true);
+  assert.equal(result.nodeCalled, false);
+  assert.equal(result.denoCalled, false);
+  const allowed = runQuality({ ci: true });
+  assert.equal(allowed.result.status, 0);
+  assert.equal(allowed.nodeCalled, true);
 });
