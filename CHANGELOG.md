@@ -42,3 +42,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - CI workflows now run on exact patched Node.js releases (22.24.0 and 26.15.1)
   and fail if the runner provides any other version (issue #181).
+
+- The weekly Deno update opens its pull request with a one-hour GitHub App
+  token for this repository. The shared `ACTIONS_PUSH` token and the
+  `GITHUB_TOKEN` fallback are gone, so the run fails when the App cannot
+  issue a token (issue #202).

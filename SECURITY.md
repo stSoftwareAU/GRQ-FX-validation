@@ -42,9 +42,10 @@ follows:
 1. **Update** the affected package. This is a [Deno](https://deno.com/)
    project, so bump it with `deno outdated --update <pkg>` (or trigger the
    *Deno Dependency Updates* workflow from the Actions tab via
-   `workflow_dispatch`). Internal `stSoftwareAU/*` packages may be bumped
-   immediately; external packages otherwise sit behind Renovate's 24-hour
-   quarantine (see [`renovate.json`](renovate.json)).
+   `workflow_dispatch`, started on `Develop`, as it proposes a pull request
+   only from the default branch). Internal `stSoftwareAU/*` packages may be
+   bumped immediately; external packages otherwise sit behind Renovate's
+   24-hour quarantine (see [`renovate.json`](renovate.json)).
 2. **Verify** the result with `deno audit` and the full quality gate,
    `./quality.sh`. The `--frozen` lock check in `quality.sh` confirms
    `deno.lock` is re-pinned to the new, audited bytes.
@@ -76,16 +77,57 @@ instantly. That window is the right default, but when a CVE is being
 
 - A maintainer may **bypass the 24-hour quarantine** by bumping the
   dependency by hand (`deno outdated --update <pkg>`, or the *Deno
-  Dependency Updates* workflow via `workflow_dispatch`) and opening a pull
-  request directly. Renovate's release-age gate only governs the
-  Renovate-raised PRs — a hand-raised PR is the documented override and
-  does not wait out the window.
+  Dependency Updates* workflow via `workflow_dispatch`, started on
+  `Develop`) and opening a pull request directly. Renovate's release-age
+  gate only governs the Renovate-raised PRs — a hand-raised PR is the
+  documented override and does not wait out the window.
 - The override **skips the waiting period, not the safety checks.** The PR
   must still pass `deno audit` and `./quality.sh` (including the `--frozen`
   `deno.lock` integrity check) and be **reviewed** by a second maintainer
   before merge. Do **not** lower or disable the quarantine in
   `renovate.json` to push a fix through — the override is per-PR and
   leaves the 24-hour default intact for every other update.
+
+## Dependency-update credentials
+
+`.github/workflows/deno-outdated.yml` is the only workflow here that pushes
+a branch or opens a pull request. It runs every Monday by itself and waits
+for nobody.
+
+- The `outdated` job runs the dependency tooling. It can only read the
+  repository, and passes its result on as a patch.
+- The `propose` job applies the patch, mints a GitHub App token and opens
+  the pull request. It runs no dependency tooling.
+- The App token covers this repository only, with **Contents** and
+  **Pull requests** write access. It lasts at most one hour and is revoked
+  when the job ends. Each run mints its own, so there is nothing to renew.
+- No key or token is stored. The App trusts the workflow's own GitHub
+  Actions identity (OIDC).
+- A pull request opened by the App starts the normal checks. One opened
+  with `GITHUB_TOKEN` does not.
+
+There is no fallback. If the App cannot issue a token, the mint step retries
+network and server errors a few times, then the run fails and no pull
+request is opened. The step's log says why.
+
+An organisation administrator sets this up once:
+
+1. Install a private, organisation-owned GitHub App on this repository with
+   **Contents** and **Pull requests** write access and nothing more.
+2. Add one trust policy to that App: repository
+   `stSoftwareAU/GRQ-FX-validation`, workflow
+   `.github/workflows/deno-outdated.yml`, branch `Develop`, events `schedule`
+   and `workflow_dispatch`.
+3. Set the `DEPENDENCY_UPDATE_APP_CLIENT_ID` Actions variable to the App's
+   client ID.
+
+Until that is done, a run that finds an update fails at the mint step; a run
+that finds none passes.
+
+The pattern is VibeCoder's [GitHub App identity](https://github.com/stSoftwareAU/VibeCoder/blob/main/docs/GITHUB-APP-IDENTITY.md)
+contract. `tests/workflow-credentials.test.js` fails the build if a workflow
+here reads a shared push secret, opens a pull request with any other token,
+or gains a write permission.
 
 For the broader contribution workflow, see
 [`CONTRIBUTING.md`](CONTRIBUTING.md).

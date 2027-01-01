@@ -2,10 +2,10 @@ name: Deno Dependency Updates
 
 # Issue #61: weekly Deno dependency refresh. `deno outdated --update
 # --latest` rewrites deno.json + deno.lock against the newest published
-# versions and peter-evans/create-pull-request opens a chore PR for
-# review. Third-party actions are pinned to 40-character commit SHAs so
-# a hijacked tag cannot tamper with this repository's dependency
-# pipeline (matches the policy in ci.yml, Issue #14).
+# versions, and a second job opens a chore PR for review. Third-party
+# actions are pinned to 40-character commit SHAs so a hijacked tag cannot
+# tamper with this repository's dependency pipeline (matches the policy in
+# ci.yml, Issue #14).
 
 on:
   schedule:
@@ -14,12 +14,10 @@ on:
     - cron: "0 6 * * 1"
   workflow_dispatch:
 
-# create-pull-request needs contents: write to push the branch and
-# pull-requests: write to open the PR. Scope is restricted to this
-# workflow's job - no other workflow inherits these grants.
+# Issue #202: neither job's own token can write. The push and the pull
+# request use a one-hour GitHub App token minted in the propose job.
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 # Issue #40: cancel superseded runs so a manual workflow_dispatch on top
 # of an in-flight scheduled run does not race two PR openings.
@@ -28,16 +26,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Runs the dependency tooling, so it can read the repository and nothing
+  # else. It hands its result to the next job as a patch.
   outdated:
     name: Update Deno Dependencies
     runs-on: ubuntu-latest
-    # Issue #39: deno outdated + a single PR open finish in a couple of
+    # Issue #39: deno outdated and the patch save finish in a couple of
     # minutes. 15 leaves headroom for first-run module fetch without
     # leaving a wedged runner billing for the 360-minute GitHub default.
     timeout-minutes: 15
+    outputs:
+      changed: ${{ steps.patch.outputs.changed }}
     steps:
       # actions/checkout@v6.0.2
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          # Nothing here pushes, so the credential must not be left in
+          # .git/config where a later step could read it.
+          persist-credentials: false
 
       # denoland/setup-deno@v2
       - uses: denoland/setup-deno@667a34cdef165d8d2b2e98dde39547c9daac7282
@@ -47,13 +53,70 @@ jobs:
       - name: deno outdated --update --latest
         run: deno outdated --update --latest
 
-      # peter-evans/create-pull-request@v7
-      # Org-level PAT (Issue #1636); falls back to GITHUB_TOKEN when
-      # the secret is unset. Using the PAT ensures downstream PR
-      # workflows fire on the resulting pull request.
+      - name: Save the update as a patch
+        id: patch
+        run: |
+          set -euo pipefail
+          git add --all
+          git diff --cached --binary > "$RUNNER_TEMP/dependency-update.patch"
+          if [ -s "$RUNNER_TEMP/dependency-update.patch" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # actions/upload-artifact@v4.6.2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: steps.patch.outputs.changed == 'true'
+        with:
+          name: dependency-update
+          path: ${{ runner.temp }}/dependency-update.patch
+          if-no-files-found: error
+          retention-days: 1
+
+  # The only job that can mint the App token. It runs no dependency tooling,
+  # executes nothing from the patch, and only ever runs on the default branch.
+  propose:
+    name: Propose Deno Dependency Update
+    needs: outdated
+    if: needs.outdated.outputs.changed == 'true' && (github.event_name == 'schedule' || github.ref_name == github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # Lets the mint step prove which workflow this is; grants no repository write.
+      id-token: write
+    steps:
+      # actions/checkout@v6.0.2
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+
+      # actions/download-artifact@v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: dependency-update
+          path: ${{ runner.temp }}
+
+      - name: Apply the update
+        run: git apply --binary "$RUNNER_TEMP/dependency-update.patch"
+
+      # No stored key and no fallback: a refused mint fails the job here and
+      # no other token is tried. Setup is in SECURITY.md, "Dependency-update
+      # credentials". The action revokes the token when the job ends.
+      # actions/create-github-app-token@v3.5.0
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e
+        id: app-token
+        with:
+          client-id: ${{ vars.DEPENDENCY_UPDATE_APP_CLIENT_ID }}
+          repositories: ${{ github.repository }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      # An App's pull request starts the normal checks; one opened with
+      # GITHUB_TOKEN does not.
+      # peter-evans/create-pull-request@v7.0.11
       - uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676
         with:
-          token: ${{ secrets.ACTIONS_PUSH || secrets.GITHUB_TOKEN }}
+          token: ${{ steps.app-token.outputs.token }}
           commit-message: "chore: update Deno dependencies"
           title: "chore: update Deno dependencies"
           branch: chore/deno-outdated
