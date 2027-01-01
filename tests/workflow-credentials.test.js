@@ -37,6 +37,10 @@ const MINT_USES = "actions/create-github-app-token@";
 const PR_USES = "peter-evans/create-pull-request@";
 const TOKEN_FROM_MINT = /^\$\{\{\s*steps\.([A-Za-z0-9_-]+)\.outputs\.token\s*\}\}$/;
 const FAILURE_FUNCTION = /(?:always|failure|cancelled)\s*\(\s*\)/i;
+// Keys the checks depend on, found in a raw line. A key may follow a space,
+// `{`, `,` or the start of the line, so `- { uses: x }` counts.
+const CHECKED_KEY = /(?:^|[\s{,])["']?(?:uses|permissions|secrets)["']?\s*:/g;
+const CHECKED_NAMES = new Set(["uses", "permissions", "secrets"]);
 
 function isObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -114,20 +118,22 @@ function secretReads(expression) {
   return reads;
 }
 
-// Collect every string value, and the value of every key named `if`.
-function collectValues(node, strings, ifValues) {
+// Collect every string value, the value of every key named `if`, and the name
+// of every key in CHECKED_NAMES.
+function collectValues(node, strings, ifValues, keyNames) {
   if (typeof node === "string") {
     strings.push(node);
     return;
   }
   if (Array.isArray(node)) {
-    for (const item of node) collectValues(item, strings, ifValues);
+    for (const item of node) collectValues(item, strings, ifValues, keyNames);
     return;
   }
   if (isObject(node)) {
     for (const [key, value] of Object.entries(node)) {
+      if (CHECKED_NAMES.has(key)) keyNames.push(key);
       if (key === "if" && typeof value === "string") ifValues.push(value);
-      collectValues(value, strings, ifValues);
+      collectValues(value, strings, ifValues, keyNames);
     }
   }
 }
@@ -145,16 +151,24 @@ export function credentialFindings(yamlText) {
   const findings = [];
   const strings = [];
   const ifValues = [];
-  collectValues(workflow, strings, ifValues);
+  const keyNames = [];
+  collectValues(workflow, strings, ifValues, keyNames);
 
   // The subset parser can stop early on syntax it does not read. If the raw
-  // text holds more expressions than the parsed values do, some were never
-  // seen, so the check fails closed. Whole-line comments are ignored.
+  // text holds more expressions, or more uses/permissions/secrets keys, than
+  // the parsed values do, some were never seen, so the check fails closed.
+  // Whole-line comments are ignored. A line that only looks like such a key,
+  // such as `run: echo permissions: x`, also fails closed: a false alarm is
+  // accepted.
   const rawLines = yamlText.split("\n").filter((line) => !/^\s*#/.test(line));
   const rawExpressions = rawLines.reduce((n, line) => n + countOf(line, "${{"), 0);
   const parsedExpressions = strings.reduce((n, s) => n + countOf(s, "${{"), 0);
-  if (rawExpressions > parsedExpressions) {
-    findings.push("has expressions this check could not parse");
+  const rawKeys = rawLines.reduce(
+    (n, line) => n + [...line.matchAll(CHECKED_KEY)].length,
+    0,
+  );
+  if (rawExpressions > parsedExpressions || rawKeys > keyNames.length) {
+    findings.push("has syntax this check could not parse");
   }
 
   // Every expression body, plus bare `if:` values. An `if` that already holds
@@ -506,7 +520,25 @@ const MUTATIONS = [
     "unparsed block indicator with an expression in it",
     "        run: echo scanning\n",
     "        run: |+\n          echo ${{ secrets.ACTIONS_PUSH }}\n",
-    ["has expressions this check could not parse"],
+    ["has syntax this check could not parse"],
+  ],
+  [
+    "PR step written as a one-line flow mapping",
+    OPEN_PR,
+    "      - { uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 }\n",
+    ["has syntax this check could not parse"],
+  ],
+  [
+    "PR step after a | block indicator the parser does not read",
+    "        run: echo scanning\n",
+    '        run: |+\n          echo scanning\n      - uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676\n        with:\n          commit-message: "chore: update"\n',
+    ["scan: opens a pull request without a minted App token"],
+  ],
+  [
+    "PR step in the scan job with no mint and no token",
+    "        run: echo scanning\n",
+    '        run: echo scanning\n      - uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676\n        with:\n          commit-message: "chore: update"\n',
+    ["scan: opens a pull request without a minted App token"],
   ],
 ];
 

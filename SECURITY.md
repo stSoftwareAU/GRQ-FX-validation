@@ -110,8 +110,7 @@ There is no fallback. If the App cannot issue a token, the mint step retries
 network and server errors a few times, then the run fails and no pull
 request is opened. The step's log says why.
 
-Until that is done, a run that finds an update fails at the mint step; a run
-that finds none passes. An organisation administrator sets this up once:
+An organisation administrator sets this up once:
 
 1. Install a private, organisation-owned GitHub App on this repository with
    **Contents** and **Pull requests** write access and nothing more.
@@ -121,6 +120,9 @@ that finds none passes. An organisation administrator sets this up once:
    and `workflow_dispatch`.
 3. Set the `DEPENDENCY_UPDATE_APP_CLIENT_ID` Actions variable to the App's
    client ID.
+
+Until that is done, a run that finds an update fails at the mint step; a run
+that finds none passes.
 
 The pattern is VibeCoder's [GitHub App identity](https://github.com/stSoftwareAU/VibeCoder/blob/main/docs/GITHUB-APP-IDENTITY.md)
 contract. `tests/workflow-credentials.test.js` fails the build if a workflow

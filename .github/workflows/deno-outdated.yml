@@ -6,10 +6,6 @@ name: Deno Dependency Updates
 # actions are pinned to 40-character commit SHAs so a hijacked tag cannot
 # tamper with this repository's dependency pipeline (matches the policy in
 # ci.yml, Issue #14).
-#
-# Issue #202: the push and the pull request use a one-hour GitHub App token
-# minted in the propose job, not the shared ACTIONS_PUSH secret or a
-# GITHUB_TOKEN fallback.
 
 on:
   schedule:
@@ -76,8 +72,8 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # The only job that can mint the App token. It runs no dependency tooling
-  # and nothing from the patch, and only ever on the default branch.
+  # The only job that can mint the App token. It runs no dependency tooling,
+  # executes nothing from the patch, and only ever runs on the default branch.
   propose:
     name: Propose Deno Dependency Update
     needs: outdated

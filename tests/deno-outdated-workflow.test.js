@@ -69,6 +69,32 @@ function runScript(script, cwd, env) {
   });
 }
 
+// Fixture content for the save and apply tests below. Two versions of each
+// file so the update is a real change.
+const BASE_JSON = '{\n  "imports": { "@std/path": "jsr:@std/path@^1.0.0" }\n}\n';
+const UPDATED_JSON = '{\n  "imports": { "@std/path": "jsr:@std/path@^1.1.0" }\n}\n';
+const BASE_LOCK = '{\n  "version": "4",\n  "packages": {}\n}\n';
+const UPDATED_LOCK = '{\n  "version": "4",\n  "packages": { "jsr:@std/path@1.1.0": {} }\n}\n';
+
+// A repository with one commit holding `files`.
+function makeRepo(dir, env, files) {
+  fs.mkdirSync(dir, { recursive: true });
+  git(dir, ["init", "-q"], env);
+  for (const [name, text] of Object.entries(files)) {
+    fs.writeFileSync(path.join(dir, name), text);
+  }
+  git(dir, ["add", "--all"], env);
+  git(
+    dir,
+    [
+      "-c", "user.name=Workflow Test",
+      "-c", "user.email=workflow-test@example.invalid",
+      "commit", "-q", "-m", "base",
+    ],
+    env,
+  );
+}
+
 test("deno-outdated workflow file exists", () => {
   assert.ok(
     fs.existsSync(workflowPath(WORKFLOW)),
@@ -371,28 +397,3 @@ test("the App's pull request starts the normal checks", () => {
   }
 });
 
-// Fixture content for the behavioural test above. Two versions of each file
-// so the update is a real change.
-const BASE_JSON = '{\n  "imports": { "@std/path": "jsr:@std/path@^1.0.0" }\n}\n';
-const UPDATED_JSON = '{\n  "imports": { "@std/path": "jsr:@std/path@^1.1.0" }\n}\n';
-const BASE_LOCK = '{\n  "version": "4",\n  "packages": {}\n}\n';
-const UPDATED_LOCK = '{\n  "version": "4",\n  "packages": { "jsr:@std/path@1.1.0": {} }\n}\n';
-
-// A repository with one commit holding `files`.
-function makeRepo(dir, env, files) {
-  fs.mkdirSync(dir, { recursive: true });
-  git(dir, ["init", "-q"], env);
-  for (const [name, text] of Object.entries(files)) {
-    fs.writeFileSync(path.join(dir, name), text);
-  }
-  git(dir, ["add", "--all"], env);
-  git(
-    dir,
-    [
-      "-c", "user.name=Workflow Test",
-      "-c", "user.email=workflow-test@example.invalid",
-      "commit", "-q", "-m", "base",
-    ],
-    env,
-  );
-}
