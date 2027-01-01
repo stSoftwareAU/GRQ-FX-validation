@@ -348,13 +348,14 @@ function mutate(old, replacement) {
 // Tests
 // --------------------------------------------------------------------
 
-test("the workflow directory holds workflows to check", () => {
-  assert.ok(workflowFiles().length > 0, "expected .yml or .yaml workflows");
-});
-
 test("every workflow passes the credential checks", () => {
+  const files = workflowFiles();
+  assert.ok(
+    files.includes("deno-outdated.yml"),
+    `expected deno-outdated.yml among the checked workflows, saw ${JSON.stringify(files)}`,
+  );
   const byFile = {};
-  for (const file of workflowFiles()) {
+  for (const file of files) {
     const findings = credentialFindings(readWorkflow(file));
     if (findings.length > 0) byFile[file] = findings;
   }
@@ -418,6 +419,12 @@ const MUTATIONS = [
     ["reads the shared secret ACTIONS_PUSH"],
   ],
   [
+    "expression never closed",
+    "SCAN_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+    "SCAN_TOKEN: ${{ secrets.ACTIONS_PUSH",
+    ["reads the shared secret ACTIONS_PUSH"],
+  ],
+  [
     "toJSON(secrets)",
     "${{ secrets.GITHUB_TOKEN }}",
     "${{ toJSON(secrets) }}",
@@ -475,6 +482,18 @@ const MUTATIONS = [
     "if: always() on the PR step",
     "      - name: Open the pull request\n",
     "      - name: Open the pull request\n        if: always()\n",
+    ["propose: opens a pull request after a failed mint"],
+  ],
+  [
+    "if: failure() on the PR step",
+    "      - name: Open the pull request\n",
+    "      - name: Open the pull request\n        if: failure()\n",
+    ["propose: opens a pull request after a failed mint"],
+  ],
+  [
+    "if: ${{ !cancelled() }} on the PR step",
+    "      - name: Open the pull request\n",
+    "      - name: Open the pull request\n        if: ${{ !cancelled() }}\n",
     ["propose: opens a pull request after a failed mint"],
   ],
   [

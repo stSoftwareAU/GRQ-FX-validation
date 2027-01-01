@@ -396,4 +396,3 @@ test("the App's pull request starts the normal checks", () => {
     );
   }
 });
-
