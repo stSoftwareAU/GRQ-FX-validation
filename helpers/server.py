@@ -30,7 +30,7 @@ def get_mime_type(filename: str) -> str:
 
 
 def requested_asset(target: str) -> str | None:
-    """Decode a request path strictly, retaining its name for MIME selection."""
+    """Decode a request path strictly into the name it asks for under docs/."""
     path = target.partition("?")[0]
     if path and not path.startswith("/"):
         return None
@@ -52,8 +52,12 @@ def requested_asset(target: str) -> str | None:
     return decoded
 
 
-def get_file_path(target: str, docs_root: Path | str = DOCS_ROOT) -> Path | None:
-    """Normalise the whole path before resolving symlinks and checking bounds."""
+def locate_asset(target: str, docs_root: Path | str = DOCS_ROOT) -> tuple[Path, Path] | None:
+    """Normalise the whole path before resolving symlinks and checking bounds.
+
+    Returns the normalised path, whose name owns the MIME type, and the resolved
+    file to read.
+    """
     name = requested_asset(target)
     if name is None:
         return None
@@ -65,9 +69,14 @@ def get_file_path(target: str, docs_root: Path | str = DOCS_ROOT) -> Path | None
         resolved = normalised.resolve()
         if not resolved.is_relative_to(root):
             return None
-        return resolved
+        return normalised, resolved
     except (OSError, RuntimeError, ValueError):
         return None
+
+
+def get_file_path(target: str, docs_root: Path | str = DOCS_ROOT) -> Path | None:
+    located = locate_asset(target, docs_root)
+    return located[1] if located else None
 
 
 def error_response(status: int, message: str) -> tuple[int, dict, bytes]:
@@ -75,9 +84,10 @@ def error_response(status: int, message: str) -> tuple[int, dict, bytes]:
 
 
 def handle_request(target: str, docs_root: Path | str = DOCS_ROOT) -> tuple[int, dict, bytes]:
-    path = get_file_path(target, docs_root)
-    if path is None:
+    located = locate_asset(target, docs_root)
+    if located is None:
         return error_response(404, "Not Found")
+    normalised, path = located
     try:
         if not S_ISREG(path.stat().st_mode):
             return error_response(404, "Not Found")
@@ -87,8 +97,8 @@ def handle_request(target: str, docs_root: Path | str = DOCS_ROOT) -> tuple[int,
     except OSError as error:
         print(f"[server] Failed to read asset: {error}", file=sys.stderr)
         return error_response(500, "Internal Server Error")
-    # The resolved target enforces containment; the requested name owns MIME.
-    return 200, {"Content-Type": get_mime_type(requested_asset(target)), **CACHE_HEADERS}, body
+    # The resolved target enforces containment; the normalised name owns MIME.
+    return 200, {"Content-Type": get_mime_type(normalised.name), **CACHE_HEADERS}, body
 
 
 def create_server(port: int = 8000, docs_root: Path | str = DOCS_ROOT) -> ThreadingHTTPServer:

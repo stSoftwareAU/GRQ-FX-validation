@@ -1,66 +1,62 @@
 ## Summary
 
-Replace the local TypeScript server with standard-library Python, update the
-launcher and accessibility workflow, and migrate server assertions to Python
-unittest. This merged PR includes both server implementation and test migration.
-The SBOM generator and its tests are already on the base branch.
+Port the SBOM generator and the local server from TypeScript to
+standard-library Python, and move both test suites to Python unittest
+(steps 3 to 6 of 6). None of this is on Develop yet: Develop has the
+TypeScript generator and server, and version 1.0.113.
 
 Part of #185
 
-- [x] Port the server and launcher to Python.
-- [x] Migrate server tests and retire the TypeScript server and bridge.
-- [x] Preserve base SBOM URL fixes, tests and documentation during the merge.
-- [ ] Verify the merged tree through the worker's checks and independent review.
+- [x] Port the SBOM generator and its tests, and retire the TypeScript ones.
+- [x] Port the server and launcher and their tests, and retire the TypeScript ones.
+- [x] Run the SBOM and accessibility workflows on the Python.
+
+## Behaviour changes
+
+These differ from Develop and take effect on merge:
+
+- **SBOM input errors:** a missing or unreadable `deno.lock`, `docs/index.html`,
+  `docs/sw.js` or `docs/index.js` now fails the command with exit 1 and writes
+  nothing. Before, it counted as empty and an SBOM was written with exit 0.
+- **SBOM tool name:** the SBOM names `gen-sbom.py` as its tool, not `gen-sbom.ts`.
+- **Server port:** an invalid port now ends with exit 2, and port 0 means a port
+  the OS chooses. Before, both started the server on port 8000.
+- **Server symlinks:** a symlink that leads outside `docs/` is now refused with 404.
 
 ## Design
 
-`helpers/server.py::get_file_path` normalises the whole joined path before
-resolving symlinks and checking containment. Reads use the resolved target;
-`handle_request` chooses MIME from the requested asset name, preserving CSS
-aliases to extensionless in-root targets. The server binds to loopback and
-retains routes, cache headers and generic error bodies.
+`scripts/gen-sbom.py` reads the same inputs as before and writes the same
+components, in the same order.
 
-`helpers/server.sh` starts Python with exec. Accessibility uses the same server,
-bounded curl retries and process cleanup, with server and launcher PR path
-filters. The workflow runs before merge rather than on post-merge pushes.
-README and CONTRIBUTING describe the Python server and test runner.
+`helpers/server.py::locate_asset` normalises the whole path, then resolves
+symlinks and checks that the result is under `docs/`. The server reads the
+resolved file and takes the MIME type from the normalised name. So a path that
+normalises to the docs root, such as `/directory/..`, serves the dashboard as
+`text/html`, and a `styles.css` symlink stays `text/css`. The server binds to
+loopback and keeps the routes, cache headers and generic error bodies.
 
-Deno tooling remains for the remaining TypeScript tests. The retired server
-needs neither a typecheck target nor subprocess/fixture-write permissions.
-The workflow validator retains the base's subprocess assertions and adds the
-server retirement checks; its subprocess rule has one shared owner.
+`helpers/server.sh` starts Python with exec. The accessibility workflow serves
+with the same server. It still runs on pull requests and on pushes to Develop,
+and now also when `helpers/server.py` or `helpers/server.sh` changes. The SBOM
+workflow now also runs on pull requests into `milestone/*` branches.
 
-## Evidence and Test Plan
+Deno stays for the remaining TypeScript tests.
 
-- `tests/test_server.py` exercises path confinement, raw HTTP requests, response
-  bodies, cache headers, MIME types, the real CLI and Bash launcher. It retains
-  the original server contracts, including the CSS symlink behaviour, and covers
-  malformed paths, missing/parent/symlink escapes, invalid ports and bind errors.
-  The earlier branch summary recorded 24 passing cases before this merge;
-  that result is historical, not verification of the merged tree.
-- `tests/accessibility-workflow.test.js` exercises the actual serve-and-scan
-  shell block with a scanner stub, including failure propagation, cleanup,
-  comments/layout and required path filters. It does not run pa11y itself.
-- `tests/deno-quality-workflow.test.js` retains all base tests and assertions,
-  including rejection of scoped and broad subprocess grants, alongside the
-  server fixture-write and retired typecheck-target checks. No base test was
-  weakened, deleted or skipped.
-- `tests/deno-lock-integrity.test.js` removes the retired server from its import
-  inventory while retaining integrity assertions for the remaining Deno tests.
-- `tests/version-guard-workflow.test.js` retains the unchanged-version refusal,
-  valid bump and non-shell exemptions. Version 1.0.117 remains consistent across
-  the dashboard, asset queries, service-worker registration and cache names so
-  the server stack's release stamps do not roll back to the base's 1.0.115.
-- Base integration retains all `tests/test_gen_sbom.py` assertions and the
-  scoped-module and CDN asset-path fixes in `scripts/gen-sbom.py`. Their
-  reproduction against pre-fix Python revision `28a9914` and 24 passing SBOM
-  tests were recorded by the base summary; no new SBOM fix is claimed here.
-  Browser inventory/checksum assertions remain in that suite.
+## Tests
 
-## Remaining work and risks
+- `tests/test_gen_sbom.py` replaces `tests/gen-sbom.test.ts` (19 cases), and adds
+  the real command, its failures and scoped or `@` asset URLs. The expected tool
+  name is the only changed value.
+- `tests/test_server.py` replaces `tests/server-path-traversal.test.ts` (11 cases),
+  and adds the real command, the Bash launcher, symlink escapes, invalid ports and
+  the MIME type of a path that normalises to the docs root.
+- `tests/sbom-workflow.test.js` runs the workflow's own Generate SBOM command on a
+  fixture. The checks for `setup-deno` and `.deno-version` are gone, because that
+  job no longer installs Deno.
+- `tests/accessibility-workflow.test.js` runs the workflow's serve-and-scan step
+  with a stand-in for the scanner. It does not run pa11y itself.
+- `tests/deno-lock-integrity.test.js` no longer lists the retired server.
 
-The summary and PR description were refreshed against the staged diff from the
-base. Skipped this merge run: test suites, quality gate, browser/pa11y checks and
-independent review; merged-tree checks and the merge commit/push belong to the
-worker. Earlier reported results do not establish a passing merged revision.
-No known unresolved conflict remains.
+Checked on this branch: 70 Python and 358 Node tests pass. The SBOM from
+Develop's TypeScript generator and the one from the Python generator list the
+same components, checksums included.

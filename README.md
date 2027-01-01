@@ -171,7 +171,7 @@ The standard-library implementation is `helpers/server.py`. It binds to
 `127.0.0.1` (port 8000 by default), serves the `/`, `/docs/` and `/index.html`
 entry routes and disables caching for successful asset responses. Paths are
 normalised and symlinks resolved before checking containment under `docs/`.
-MIME types follow the requested asset name, including allowed in-root symlinks.
+MIME types follow the normalised asset name, including allowed in-root symlinks.
 Server response, confinement and real-launcher checks live in `tests/test_server.py`
 and run through the Python unittest stage of the quality gate.
 

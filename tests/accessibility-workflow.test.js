@@ -39,7 +39,7 @@ test("workflow declares the expected name and triggers", () => {
   assert.equal(wf.name, "Accessibility");
   assert.ok(wf.on, "workflow must declare an `on:` block");
   assert.ok("pull_request" in wf.on, "workflow must run on pull_request events");
-  assert.equal("push" in wf.on, false, "accessibility is checked before merge on PRs");
+  assert.ok("push" in wf.on, "workflow must run on push events");
 });
 
 test("workflow uses pinned commit SHAs for third-party actions", () => {

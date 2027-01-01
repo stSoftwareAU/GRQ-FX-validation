@@ -25,6 +25,14 @@ on:
       - "helpers/server.sh"
       - "pa11yci.json"
       - ".github/workflows/accessibility.yml"
+  push:
+    branches: ["Develop"]
+    paths:
+      - "docs/**"
+      - "helpers/server.py"
+      - "helpers/server.sh"
+      - "pa11yci.json"
+      - ".github/workflows/accessibility.yml"
 
 # Issue #40: cancel superseded runs on the same ref so a force-push or
 # rapid back-to-back commits do not leave a stale a11y run churning.

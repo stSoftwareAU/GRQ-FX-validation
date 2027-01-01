@@ -107,7 +107,12 @@ class ServerTests(ServerFixture):
             "Content-Type": "text/plain", "Cache-Control": "no-cache, no-store, must-revalidate",
             "Pragma": "no-cache", "Expires": "0",
         }, b"encoded asset"))
-        self.assertEqual(server.get_file_path("/directory/..", self.docs), self.docs / "index.html")
+        for target in ("/directory/..", "/."):
+            with self.subTest(target=target):
+                self.assertEqual(server.get_file_path(target, self.docs), self.docs / "index.html")
+                status, headers, body = server.handle_request(target, self.docs)
+                self.assertEqual((status, headers["Content-Type"], body),
+                                 (200, "text/html", b"<h1>dashboard</h1>"))
 
     def test_success_cache_headers_and_errors(self):
         status, headers, body = server.handle_request("/index.html", self.docs)
