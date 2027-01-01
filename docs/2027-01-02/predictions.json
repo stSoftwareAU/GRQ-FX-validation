@@ -1,7 +1,7 @@
 {
   "date": "2027-01-02",
-  "timestamp": "2027-01-01T14:04:08.578Z",
-  "totalPredictions": 40,
+  "timestamp": "2027-01-01T14:04:09.491Z",
+  "totalPredictions": 41,
   "complete": false,
   "results": [
     {
@@ -1280,6 +1280,38 @@
           "days": 365,
           "predictedRate": 3.3103771969049096,
           "predictedChangePercent": -5.339361273486333
+        }
+      ],
+      "predictionDate": "2027-01-02T00:00:00.000Z"
+    },
+    {
+      "pair": "USDPHP",
+      "currentRate": 64.279,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 68.24520793644761,
+          "predictedChangePercent": 6.170301243715062
+        },
+        {
+          "days": 90,
+          "predictedRate": 66.06872951322258,
+          "predictedChangePercent": 2.784314493415543
+        },
+        {
+          "days": 180,
+          "predictedRate": 64.32428702551816,
+          "predictedChangePercent": 0.07045384265182447
+        },
+        {
+          "days": 270,
+          "predictedRate": 64.47741367924922,
+          "predictedChangePercent": 0.30867574052057983
+        },
+        {
+          "days": 365,
+          "predictedRate": 66.42183422512271,
+          "predictedChangePercent": 3.3336458643144837
         }
       ],
       "predictionDate": "2027-01-02T00:00:00.000Z"
