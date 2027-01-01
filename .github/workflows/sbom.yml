@@ -6,7 +6,7 @@ name: SBOM
 # the first incident-response question is "which version did we deploy?".
 # This workflow regenerates a CycloneDX SBOM from the locked Deno tree
 # (deno.lock) and the CDN libraries referenced from docs/ on every push to
-# the default branch, every pull request, and a weekly schedule, then
+# Develop, every pull request, a weekly schedule and manual dispatch, then
 # uploads it as a build artefact so the deployed dependency surface is
 # auditable over time.
 #
@@ -16,7 +16,7 @@ name: SBOM
 
 on:
   push:
-    branches: [main]
+    branches: [Develop]
   pull_request:
     branches: ["*", "milestone/*"]
   schedule:

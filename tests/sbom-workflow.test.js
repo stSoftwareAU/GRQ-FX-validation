@@ -17,7 +17,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { loadWorkflow, parseYaml, workflowPath } from "./_workflow-yaml.js";
+import {
+  branchMatchesFilters,
+  loadWorkflow,
+  parseYaml,
+  workflowPath,
+} from "./_workflow-yaml.js";
 
 const WORKFLOW = "sbom.yml";
 const SHA_RE = /^[0-9a-f]{40}$/;
@@ -65,6 +70,26 @@ test("workflow runs on push, pull_request, a weekly schedule and manual dispatch
   );
 });
 
+for (const [branch, expected] of [
+  ["Develop", true],
+  ["main", false],
+  ["develop", false],
+  ["feature/sbom", false],
+  ["milestone/sbom", false],
+]) {
+  test(`workflow push filter ${expected ? "accepts" : "rejects"} ${branch}`, () => {
+    const wf = loadWorkflow(WORKFLOW);
+    assert.equal(branchMatchesFilters(wf.on.push.branches, branch), expected);
+  });
+}
+
+test("workflow keeps pull requests into Develop and milestone branches", () => {
+  const wf = loadWorkflow(WORKFLOW);
+  for (const branch of ["Develop", "milestone/sbom"]) {
+    assert.equal(branchMatchesFilters(wf.on.pull_request.branches, branch), true);
+  }
+});
+
 test("workflow uses pinned commit SHAs for every third-party action", () => {
   const wf = loadWorkflow(WORKFLOW);
   const steps = wf.jobs.sbom.steps;
@@ -98,8 +123,10 @@ function fixture(t) {
     "https://deno.land/x/widget@1.2.3/b.ts": "b",
   }}));
   fs.writeFileSync(path.join(root, "docs/index.js"), 'const VERSION = "9.9.8";');
-  fs.writeFileSync(path.join(root, "docs/index.html"),
-    '<script src="https://cdn.jsdelivr.net/npm/widget@2.0.0/a.js" integrity="sha256-YWJj"></script>');
+  fs.copyFileSync(
+    new URL("./fixtures/sbom/index.html", import.meta.url),
+    path.join(root, "docs/index.html"),
+  );
   fs.writeFileSync(path.join(root, "docs/sw.js"), '"https://cdn.jsdelivr.net/npm/widget@2.0.0/a.js"');
   return root;
 }
