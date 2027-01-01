@@ -1,7 +1,7 @@
 {
   "date": "2027-01-02",
-  "timestamp": "2027-01-01T14:04:17.494Z",
-  "totalPredictions": 50,
+  "timestamp": "2027-01-01T14:04:18.487Z",
+  "totalPredictions": 51,
   "complete": false,
   "results": [
     {
@@ -1600,6 +1600,38 @@
           "days": 365,
           "predictedRate": 29121.367317857494,
           "predictedChangePercent": 11.983723583378183
+        }
+      ],
+      "predictionDate": "2027-01-02T00:00:00.000Z"
+    },
+    {
+      "pair": "USDZAR",
+      "currentRate": 18.0255,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 18.063142436910756,
+          "predictedChangePercent": 0.20882880869189077
+        },
+        {
+          "days": 90,
+          "predictedRate": 17.92463248379574,
+          "predictedChangePercent": -0.559582348363487
+        },
+        {
+          "days": 180,
+          "predictedRate": 18.237399325894987,
+          "predictedChangePercent": 1.1755531102881212
+        },
+        {
+          "days": 270,
+          "predictedRate": 17.44825808402391,
+          "predictedChangePercent": -3.202362852492808
+        },
+        {
+          "days": 365,
+          "predictedRate": 16.277159547815117,
+          "predictedChangePercent": -9.699261891125827
         }
       ],
       "predictionDate": "2027-01-02T00:00:00.000Z"
