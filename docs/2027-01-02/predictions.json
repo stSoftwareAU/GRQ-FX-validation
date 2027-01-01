@@ -1,7 +1,7 @@
 {
   "date": "2027-01-02",
-  "timestamp": "2027-01-01T14:03:45.012Z",
-  "totalPredictions": 5,
+  "timestamp": "2027-01-01T14:03:45.571Z",
+  "totalPredictions": 6,
   "complete": false,
   "results": [
     {
@@ -160,6 +160,38 @@
           "days": 365,
           "predictedRate": 132.51434963836456,
           "predictedChangePercent": 25.597947011902527
+        }
+      ],
+      "predictionDate": "2027-01-02T00:00:00.000Z"
+    },
+    {
+      "pair": "AUDUSD",
+      "currentRate": 0.6474,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 0.6507488606701046,
+          "predictedChangePercent": 0.5172784476528574
+        },
+        {
+          "days": 90,
+          "predictedRate": 0.6478936472966003,
+          "predictedChangePercent": 0.07625074090210793
+        },
+        {
+          "days": 180,
+          "predictedRate": 0.6371389240271577,
+          "predictedChangePercent": -1.584966940507007
+        },
+        {
+          "days": 270,
+          "predictedRate": 0.7162490679396871,
+          "predictedChangePercent": 10.634703110856837
+        },
+        {
+          "days": 365,
+          "predictedRate": 0.762778645860323,
+          "predictedChangePercent": 17.821848294767236
         }
       ],
       "predictionDate": "2027-01-02T00:00:00.000Z"
