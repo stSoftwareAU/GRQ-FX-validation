@@ -84,6 +84,7 @@ function fixture(t) {
       "sw.js": `const CACHE = "grq-fx-v${version}";`,
       "sw-register.js": `register("sw.js?v=${version}");`,
       "styles.css": "body {}",
+      "safe-html.js": "// Safe DOM builders\n",
     };
     for (const [name, content] of Object.entries(files)) {
       fs.writeFileSync(path.join(root, "docs", name), content);
@@ -129,6 +130,22 @@ test("workflow command accepts a consistent app-shell bump", (t) => {
   const result = repo.run();
   assert.equal(result.status, 0, result.error?.message ?? result.stderr);
   assert.match(result.stdout, /version bumped from 9\.9\.9 to 9\.9\.10/);
+});
+
+test("workflow command requires a bump for a safe-html.js-only change", (t) => {
+  const repo = fixture(t);
+  fs.appendFileSync(path.join(repo.root, "docs/safe-html.js"), "// Updated builders\n");
+  repo.commit();
+  const result = repo.run();
+  assert.equal(result.status, 1, result.error?.message ?? result.stderr);
+  assert.match(result.stderr, /App-shell files changed but the PWA version is still 9\.9\.9/);
+  assert.match(result.stderr, /docs\/safe-html\.js/);
+
+  repo.writeShell("9.9.10");
+  repo.commit();
+  const bumped = repo.run();
+  assert.equal(bumped.status, 0, bumped.error?.message ?? bumped.stderr);
+  assert.match(bumped.stdout, /version bumped from 9\.9\.9 to 9\.9\.10/);
 });
 
 test("workflow command refuses inconsistent version references", (t) => {
