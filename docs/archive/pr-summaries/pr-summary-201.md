@@ -32,7 +32,14 @@ Intent revalidation: review — reviewed Develop@10b88871279b — since 2026-12-
 - #201: Align the SBOM push trigger with Develop.
 - #197: Port the SBOM generator, the local server and their tests to Python
   (3–6/6).
-- Workflow and documentation change; no visual surface changed.
+- The HTML change is a static SBOM test fixture; the dashboard UI is unchanged.
+- Captured the dashboard over loopback using Playwright MCP
+  `browser_navigate` and `browser_take_screenshot` at 1440 × 1000. CDN
+  assets failed with `net::ERR_TUNNEL_CONNECTION_FAILED`, so this capture
+  records limited rendering, not a fully styled visual check.
+
+![Dashboard capture with CDN loading unavailable](docs/evidence/issue-201-dashboard.png)
+
 - `tests/sbom-workflow.test.js` reads the real workflow using `loadWorkflow`
   and evaluates its branch filters with the existing `branchMatchesFilters`.
 
@@ -53,6 +60,9 @@ flowchart LR
 - Added `workflow keeps pull requests into Develop and milestone branches`.
   Existing weekly schedule and manual dispatch assertions remain in
   `workflow runs on push, pull_request, a weekly schedule and manual dispatch`.
+- The SBOM workflow fixture now copies `tests/fixtures/sbom/index.html`
+  with the same script URL and integrity value previously written inline.
+  The existing generation assertions still verify the resulting components.
 - No existing tests or assertions were removed or weakened. The helper and
   its existing callers are unchanged; no duplicate branch-matching rule added.
 - Before the workflow fix, the targeted suite failed on accepting `Develop`
@@ -68,5 +78,7 @@ flowchart LR
 
 ## Merge verification
 
-Hosted CI and GitHub trigger execution are unverified. No local gate was
-skipped; remaining risk is hosted execution of the corrected trigger.
+Hosted CI and GitHub trigger execution are unverified. The full quality gate
+result above is from the implementation run; the screenshot retry reran the
+19 targeted tests and Markdown lint only. Browser CDN loading was unavailable,
+so full visual rendering remains unchecked.
