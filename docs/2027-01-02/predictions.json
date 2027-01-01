@@ -1,7 +1,7 @@
 {
   "date": "2027-01-02",
-  "timestamp": "2027-01-01T14:03:53.476Z",
-  "totalPredictions": 20,
+  "timestamp": "2027-01-01T14:03:54.305Z",
+  "totalPredictions": 21,
   "complete": false,
   "results": [
     {
@@ -640,6 +640,38 @@
           "days": 365,
           "predictedRate": 4.478463821686823,
           "predictedChangePercent": -21.655870448414678
+        }
+      ],
+      "predictionDate": "2027-01-02T00:00:00.000Z"
+    },
+    {
+      "pair": "USDCAD",
+      "currentRate": 1.4469,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 1.4402296154714147,
+          "predictedChangePercent": -0.4610121313556729
+        },
+        {
+          "days": 90,
+          "predictedRate": 1.3169375727838089,
+          "predictedChangePercent": -8.982129187655758
+        },
+        {
+          "days": 180,
+          "predictedRate": 1.2522708489515562,
+          "predictedChangePercent": -13.451458362598931
+        },
+        {
+          "days": 270,
+          "predictedRate": 1.291050190555616,
+          "predictedChangePercent": -10.771290997607588
+        },
+        {
+          "days": 365,
+          "predictedRate": 1.3754988888946098,
+          "predictedChangePercent": -4.934764745690112
         }
       ],
       "predictionDate": "2027-01-02T00:00:00.000Z"
