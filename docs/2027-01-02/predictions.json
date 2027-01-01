@@ -1,7 +1,7 @@
 {
   "date": "2027-01-02",
-  "timestamp": "2027-01-01T14:03:46.082Z",
-  "totalPredictions": 7,
+  "timestamp": "2027-01-01T14:03:46.605Z",
+  "totalPredictions": 8,
   "complete": false,
   "results": [
     {
@@ -224,6 +224,38 @@
           "days": 365,
           "predictedRate": 1.1125340348395563,
           "predictedChangePercent": 4.21376374310865
+        }
+      ],
+      "predictionDate": "2027-01-02T00:00:00.000Z"
+    },
+    {
+      "pair": "CADCNY",
+      "currentRate": 4.6083,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 4.618677427009177,
+          "predictedChangePercent": 0.22518991839024535
+        },
+        {
+          "days": 90,
+          "predictedRate": 4.633227911105085,
+          "predictedChangePercent": 0.5409350759517635
+        },
+        {
+          "days": 180,
+          "predictedRate": 4.61221333874536,
+          "predictedChangePercent": 0.08491935736302483
+        },
+        {
+          "days": 270,
+          "predictedRate": 4.698767355880014,
+          "predictedChangePercent": 1.9631394631428871
+        },
+        {
+          "days": 365,
+          "predictedRate": 5.59923941267655,
+          "predictedChangePercent": 21.50336160138337
         }
       ],
       "predictionDate": "2027-01-02T00:00:00.000Z"
