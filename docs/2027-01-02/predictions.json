@@ -1,7 +1,7 @@
 {
   "date": "2027-01-02",
-  "timestamp": "2027-01-01T14:04:15.682Z",
-  "totalPredictions": 48,
+  "timestamp": "2027-01-01T14:04:16.550Z",
+  "totalPredictions": 49,
   "complete": false,
   "results": [
     {
@@ -1536,6 +1536,38 @@
           "days": 365,
           "predictedRate": 70.48885101984271,
           "predictedChangePercent": 35.995375464179716
+        }
+      ],
+      "predictionDate": "2027-01-02T00:00:00.000Z"
+    },
+    {
+      "pair": "USDTWD",
+      "currentRate": 33.124,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 32.73638564618335,
+          "predictedChangePercent": -1.1701918663707673
+        },
+        {
+          "days": 90,
+          "predictedRate": 33.12400352914982,
+          "predictedChangePercent": 0.00001065435881741909
+        },
+        {
+          "days": 180,
+          "predictedRate": 33.15743586291798,
+          "predictedChangePercent": 0.10094150138260453
+        },
+        {
+          "days": 270,
+          "predictedRate": 31.08132664461611,
+          "predictedChangePercent": -6.166747238811423
+        },
+        {
+          "days": 365,
+          "predictedRate": 31.254951524609265,
+          "predictedChangePercent": -5.642580833808527
         }
       ],
       "predictionDate": "2027-01-02T00:00:00.000Z"
