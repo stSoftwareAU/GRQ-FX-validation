@@ -318,7 +318,8 @@ python3 -B scripts/gen-sbom.py
 
 The output `sbom.cdx.json` is a generated build artefact (git-ignored, not
 checked in). In CI, `.github/workflows/sbom.yml` regenerates it on every
-push to the default branch, every pull request and a weekly schedule, then
+push to the default branch (`Develop`), every pull request, a weekly
+schedule and manual dispatch, then
 publishes it via `actions/upload-artifact` (pinned to a commit SHA, with
 `permissions: contents: read`).
 

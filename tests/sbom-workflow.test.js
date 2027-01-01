@@ -17,7 +17,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { loadWorkflow, parseYaml, workflowPath } from "./_workflow-yaml.js";
+import {
+  branchMatchesFilters,
+  loadWorkflow,
+  parseYaml,
+  workflowPath,
+} from "./_workflow-yaml.js";
 
 const WORKFLOW = "sbom.yml";
 const SHA_RE = /^[0-9a-f]{40}$/;
@@ -63,6 +68,26 @@ test("workflow runs on push, pull_request, a weekly schedule and manual dispatch
     "workflow_dispatch" in wf.on,
     "workflow must also be manually dispatchable",
   );
+});
+
+for (const [branch, expected] of [
+  ["Develop", true],
+  ["main", false],
+  ["develop", false],
+  ["feature/sbom", false],
+  ["milestone/sbom", false],
+]) {
+  test(`workflow push filter ${expected ? "accepts" : "rejects"} ${branch}`, () => {
+    const wf = loadWorkflow(WORKFLOW);
+    assert.equal(branchMatchesFilters(wf.on.push.branches, branch), expected);
+  });
+}
+
+test("workflow keeps pull requests into Develop and milestone branches", () => {
+  const wf = loadWorkflow(WORKFLOW);
+  for (const branch of ["Develop", "milestone/sbom"]) {
+    assert.equal(branchMatchesFilters(wf.on.pull_request.branches, branch), true);
+  }
 });
 
 test("workflow uses pinned commit SHAs for every third-party action", () => {
