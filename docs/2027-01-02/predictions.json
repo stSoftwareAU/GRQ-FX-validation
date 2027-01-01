@@ -1,7 +1,7 @@
 {
   "date": "2027-01-02",
-  "timestamp": "2027-01-01T14:04:04.909Z",
-  "totalPredictions": 35,
+  "timestamp": "2027-01-01T14:04:05.506Z",
+  "totalPredictions": 36,
   "complete": false,
   "results": [
     {
@@ -1120,6 +1120,38 @@
           "days": 365,
           "predictedRate": 397.68064355483364,
           "predictedChangePercent": -12.293096123939476
+        }
+      ],
+      "predictionDate": "2027-01-02T00:00:00.000Z"
+    },
+    {
+      "pair": "USDMXN",
+      "currentRate": 20.014,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 19.999116293421526,
+          "predictedChangePercent": -0.07436647635891912
+        },
+        {
+          "days": 90,
+          "predictedRate": 17.959896046723237,
+          "predictedChangePercent": -10.263335431581709
+        },
+        {
+          "days": 180,
+          "predictedRate": 16.52105604379534,
+          "predictedChangePercent": -17.45250302890306
+        },
+        {
+          "days": 270,
+          "predictedRate": 15.446153823233923,
+          "predictedChangePercent": -22.82325460560645
+        },
+        {
+          "days": 365,
+          "predictedRate": 16.616627635958977,
+          "predictedChangePercent": -16.97497933467084
         }
       ],
       "predictionDate": "2027-01-02T00:00:00.000Z"
