@@ -62,7 +62,9 @@ flowchart LR
   `workflow runs on push, pull_request, a weekly schedule and manual dispatch`.
 - The SBOM workflow fixture now copies `tests/fixtures/sbom/index.html`
   with the same script URL and integrity value previously written inline.
-  The existing generation assertions still verify the resulting components.
+  The fixture is laid out as `deno fmt` requires, with `integrity` on a
+  second line. The existing generation assertions still verify the resulting
+  components, including the integrity hash.
 - No existing tests or assertions were removed or weakened. The helper and
   its existing callers are unchanged; no duplicate branch-matching rule added.
 - Before the workflow fix, the targeted suite failed on accepting `Develop`
@@ -71,14 +73,15 @@ flowchart LR
 - `actionlint .github/workflows/sbom.yml < /dev/null`: passed.
 - `markdownlint-cli2 README.md docs/archive/pr-summaries/pr-summary-201.md
   < /dev/null`: passed.
-- `timeout 1080 ./quality.sh < /dev/null`: passed, 70 Python, 364 Node and
+- `deno fmt --check`, `deno lint` and `deno check tests/*.test.ts`: passed.
+  `quality.sh` does not run these; the format check failed in CI on the
+  one-line fixture.
+- `timeout 1080 ./quality.sh < /dev/null`: passed, 74 Python, 365 Node and
   44 Deno tests; no skipped tests.
 - Checked the README SBOM section, workflow comments and archived SBOM
   references for documentation drift; historical PR records remain historical.
 
 ## Merge verification
 
-Hosted CI and GitHub trigger execution are unverified. The full quality gate
-result above is from the implementation run; the screenshot retry reran the
-19 targeted tests and Markdown lint only. Browser CDN loading was unavailable,
-so full visual rendering remains unchecked.
+Hosted CI on this head and GitHub trigger execution are unverified. Browser
+CDN loading was unavailable, so full visual rendering remains unchecked.
