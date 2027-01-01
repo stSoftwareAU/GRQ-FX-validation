@@ -25,9 +25,10 @@ def deno_module_identity(url: str) -> dict | None:
     for scheme in ("https://", "http://"):
         if url.startswith(scheme):
             host, _, path = url[len(scheme):].partition("/")
-            package, marker, tail = path.partition("@")
+            separator = path.find("@", 1)
+            package, tail = path[:separator], path[separator + 1:]
             version = tail.split("/", 1)[0]
-            if host and package and marker and version:
+            if host and package and separator > 0 and version:
                 return {"name": f"{host}/{package}", "version": version,
                         "baseUrl": f"https://{host}/{package}@{version}/"}
     return None
@@ -78,13 +79,14 @@ def cdn_url_identity(url: str) -> dict | None:
         for prefix in ("https://cdn.jsdelivr.net/npm/", "https://unpkg.com/"):
             if token.startswith(prefix):
                 package = token[len(prefix):]
-                name, marker, tail = package.rpartition("@")
+                separator = package.find("@", 1)
+                name, tail = package[:separator], package[separator + 1:]
                 version = tail.split("/", 1)[0]
                 parts = name.split("/")
                 valid_name = (len(parts) == 1 and not name.startswith("@")) or (
                     len(parts) == 2 and parts[0].startswith("@") and len(parts[0]) > 1
                 )
-                if marker and name and version and valid_name and all(parts):
+                if separator > 0 and name and version and valid_name and all(parts):
                     return {"name": name, "version": version}
         prefix = "https://cdnjs.cloudflare.com/ajax/libs/"
         if token.startswith(prefix):

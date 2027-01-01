@@ -33,6 +33,18 @@ class SbomTests(unittest.TestCase):
     def test_unversioned_deno_url(self):
         self.assertIsNone(sbom.deno_module_identity("https://example.com/no/version.ts"))
 
+    def test_scoped_deno_identity(self):
+        for scheme in ("http", "https"):
+            for suffix in ("", "/mod.js", "/w@2.js"):
+                with self.subTest(scheme=scheme, suffix=suffix):
+                    self.assertEqual(sbom.deno_module_identity(
+                        f"{scheme}://esm.sh/@scope/pkg@1.0.0{suffix}"
+                    ), {"name": "esm.sh/@scope/pkg", "version": "1.0.0",
+                        "baseUrl": "https://esm.sh/@scope/pkg@1.0.0/"})
+        for path in ("@scope/pkg", "@scope/pkg@/mod.js"):
+            with self.subTest(path=path):
+                self.assertIsNone(sbom.deno_module_identity(f"https://esm.sh/{path}"))
+
     def test_deno_deduplication(self):
         lock = {"version": "5", "remote": {
             f"https://deno.land/std@0.208.0/{name}": "digest"
@@ -90,6 +102,41 @@ class SbomTests(unittest.TestCase):
 
     def test_non_cdn_url(self):
         self.assertIsNone(sbom.cdn_url_identity("https://example.com/app.js"))
+
+    def test_cdn_identity_with_at_in_asset_path(self):
+        for host in ("cdn.jsdelivr.net/npm", "unpkg.com"):
+            for package, version, asset in (
+                ("widget", "1.0.0", "img/logo@2x.png"),
+                ("@scope/widget", "2.0.0", "w@2.js"),
+            ):
+                with self.subTest(host=host, package=package):
+                    self.assertEqual(sbom.cdn_url_identity(
+                        f"https://{host}/{package}@{version}/{asset}"
+                    ), {"name": package, "version": version})
+                for tail in ("", "@/mod.js"):
+                    with self.subTest(host=host, package=package, tail=tail):
+                        self.assertIsNone(sbom.cdn_url_identity(f"https://{host}/{package}{tail}"))
+
+    def test_document_keeps_scoped_modules_and_at_asset_paths(self):
+        document = sbom.build_sbom({
+            "application": {"name": "app", "version": "1"},
+            "timestamp": "2026-06-12T00:00:00.000Z",
+            "denoLock": {"remote": {"https://esm.sh/@scope/pkg@1.0.0/mod.js": "digest"}},
+            "cdnSources": [
+                '<link href="https://cdn.jsdelivr.net/npm/widget@1.0.0/img/logo@2x.png" integrity="sha256-YWJj">',
+                '"https://unpkg.com/@scope/widget@2.0.0/w@2.js"',
+            ],
+        })
+        self.assertEqual(document["components"], [
+            {"type": "library", "name": "esm.sh/@scope/pkg", "version": "1.0.0",
+             "bom-ref": "esm.sh/@scope/pkg@1.0.0", "externalReferences": [
+                 {"type": "distribution", "url": "https://esm.sh/@scope/pkg@1.0.0/"}]},
+            {"type": "library", "name": "@scope/widget", "version": "2.0.0",
+             "purl": "pkg:npm/@scope/widget@2.0.0", "bom-ref": "pkg:npm/@scope/widget@2.0.0"},
+            {"type": "library", "name": "widget", "version": "1.0.0",
+             "purl": "pkg:npm/widget@1.0.0", "bom-ref": "pkg:npm/widget@1.0.0",
+             "hashes": [{"alg": "SHA-256", "content": "616263"}]},
+        ])
 
     def test_tag_integrity(self):
         components = sbom.parse_cdn_components(f'''

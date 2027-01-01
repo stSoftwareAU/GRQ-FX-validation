@@ -300,6 +300,10 @@ surfaces:
   adapter) referenced from `docs/index.html` and `docs/sw.js`, including
   their Subresource Integrity digests.
 
+Versioned scoped module URLs (such as `https://esm.sh/@scope/pkg@1.0.0/mod.js`)
+and jsDelivr/unpkg asset paths containing `@` retain the package name and version;
+for example, `widget@1.0.0/img/logo@2x.png` identifies `widget` version `1.0.0`.
+
 Generate it locally with:
 
 ```bash
