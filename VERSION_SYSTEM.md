@@ -41,10 +41,18 @@ the temporary TypeScript bridge has been removed.
 The guard considers a file part of the **app shell** when it is a root-level
 `docs/` asset that is cache-busted on deploy: `index.html`, `index.js`,
 `sw.js`, `sw-register.js`, `styles.css`, `safe-card.js`,
-`safe-error-banner.js`, `yahoo-validate.js`. Dated daily-data directories
-(`docs/YYYY-MM-DD/…`) and data/config files are excluded.
+`safe-error-banner.js`, `safe-html.js`, `yahoo-validate.js`. Dated daily-data
+directories (`docs/YYYY-MM-DD/…`) and data/config files are excluded.
 
-It enforces two things:
+`helpers/version_check.py::APP_SHELL_FILES` owns this list. The asset-coverage
+regression in `tests/test_version_guard.py` parses `docs/index.html` with Python's
+standard-library HTML and URL parsers and checks that each local versioned script
+and stylesheet is recognised by the app-shell classifier. External URLs and HTML
+comments are ignored. A real Git fixture in `tests/version-guard-workflow.test.js`
+also checks that changing only `safe-html.js` fails without a bump and passes
+after a consistent version update.
+
+The guard enforces two things:
 
 1. **Consistency** — every version reference must agree: the `VERSION`
    constant in `index.js`, the `?v=` query strings and version span in
