@@ -1,7 +1,7 @@
 {
   "date": "2027-01-02",
-  "timestamp": "2027-01-01T14:03:49.995Z",
-  "totalPredictions": 15,
+  "timestamp": "2027-01-01T14:03:50.451Z",
+  "totalPredictions": 16,
   "complete": false,
   "results": [
     {
@@ -480,6 +480,38 @@
           "days": 365,
           "predictedRate": 11.288345215819973,
           "predictedChangePercent": 33.597631292465145
+        }
+      ],
+      "predictionDate": "2027-01-02T00:00:00.000Z"
+    },
+    {
+      "pair": "GBPUSD",
+      "currentRate": 1.267,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 1.3222178941304066,
+          "predictedChangePercent": 4.358160546993436
+        },
+        {
+          "days": 90,
+          "predictedRate": 1.2685162333815199,
+          "predictedChangePercent": 0.11967114297711408
+        },
+        {
+          "days": 180,
+          "predictedRate": 1.2659119615401186,
+          "predictedChangePercent": -0.08587517441840767
+        },
+        {
+          "days": 270,
+          "predictedRate": 1.3152639695231976,
+          "predictedChangePercent": 3.8093109331647583
+        },
+        {
+          "days": 365,
+          "predictedRate": 1.6268806060050038,
+          "predictedChangePercent": 28.40415201302321
         }
       ],
       "predictionDate": "2027-01-02T00:00:00.000Z"
