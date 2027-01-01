@@ -24,6 +24,7 @@ APP_SHELL_FILES = (
     "docs/styles.css",
     "docs/safe-card.js",
     "docs/safe-error-banner.js",
+    "docs/safe-html.js",
     "docs/yahoo-validate.js",
 )
 
