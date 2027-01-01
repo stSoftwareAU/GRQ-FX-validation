@@ -234,3 +234,32 @@ test("Deno workflow rejects obsolete subprocess permissions", () => {
     assert.throws(() => assertNoSubprocessPermission(wf), /no longer need subprocess/);
   }
 });
+
+function assertRetiredServerWiring(wf) {
+  assertNoSubprocessPermission(wf);
+  const testRun = wf.jobs.quality.steps.find((s) => s.name === "deno test (with coverage)")?.run;
+  assert.equal(typeof testRun, "string", "missing Deno test command");
+  const words = testRun.replaceAll("\\\n", " ").trim().split(/\s+/);
+  assert.equal(words.some((word) => word === "--allow-write"),
+    false, "retired server bridge needs no fixture-write permission");
+  const checkRun = wf.jobs.quality.steps.find((s) => s.name === "deno check")?.run;
+  assert.equal(typeof checkRun, "string", "missing Deno check command");
+  assert.equal(checkRun.split(/\s+/).includes("helpers/server.ts"), false, "retired server cannot be typechecked");
+}
+
+test("Deno workflow retires the server adapter and its permissions", () => {
+  assertRetiredServerWiring(loadWorkflow(WORKFLOW));
+});
+
+test("Deno workflow rejects retired permissions and typecheck targets", () => {
+  for (const permission of ["--allow-run=python3", "--allow-run", "--allow-write"]) {
+    const wf = loadWorkflow(WORKFLOW);
+    const step = wf.jobs.quality.steps.find((s) => s.name === "deno test (with coverage)");
+    step.run = step.run.replace("deno test", `deno test ${permission}`);
+    assert.throws(() => assertRetiredServerWiring(wf),
+      permission === "--allow-write" ? /retired server bridge/ : /no longer need subprocess/);
+  }
+  const wf = loadWorkflow(WORKFLOW);
+  wf.jobs.quality.steps.find((s) => s.name === "deno check").run += " helpers/server.ts";
+  assert.throws(() => assertRetiredServerWiring(wf), /retired server cannot be typechecked/);
+});
