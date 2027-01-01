@@ -14,6 +14,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Move server assertions to Python unittest, exercise the actual launcher and
+  preserve the in-root CSS symlink MIME regression check.
+
+- Run the local and accessibility servers with standard-library Python, keeping
+  loopback binding, routes, cache headers and normalised-name MIME types for
+  in-root symlinks; reject traversal, malformed paths and symlink escapes.
+
+- Move the SBOM assertions to Python unittest and remove the temporary TypeScript
+  bridge; retain parsing, checksums, deduplication and deterministic ordering.
+
+- Generate the CycloneDX SBOM with standard-library Python, preserving browser
+  checksums and the remaining Deno inventory; input and output errors fail CI.
+
 ### Added
 
 - `CONTRIBUTING.md` says which failures get a blameless incident review, what it

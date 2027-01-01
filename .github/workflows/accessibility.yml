@@ -21,12 +21,16 @@ on:
     branches: ["Develop", "milestone/*"]
     paths:
       - "docs/**"
+      - "helpers/server.py"
+      - "helpers/server.sh"
       - "pa11yci.json"
       - ".github/workflows/accessibility.yml"
   push:
     branches: ["Develop"]
     paths:
       - "docs/**"
+      - "helpers/server.py"
+      - "helpers/server.sh"
       - "pa11yci.json"
       - ".github/workflows/accessibility.yml"
 
@@ -43,6 +47,8 @@ permissions:
 
 jobs:
   accessibility:
+    permissions:
+      contents: read
     name: Accessibility (pa11y)
     runs-on: ubuntu-latest
     # Issue #39: pa11y-ci spins up headless Chromium over a single
@@ -82,13 +88,9 @@ jobs:
         # (server never comes up, pa11y errors) fail the job.
         run: |
           set -euo pipefail
-          python3 -m http.server 8080 --directory docs &
+          python3 -B helpers/server.py 8080 &
           server_pid=$!
-          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
-          for _ in $(seq 1 30); do
-            if curl -sf http://127.0.0.1:8080/index.html >/dev/null; then
-              break
-            fi
-            sleep 1
-          done
+          trap 'kill "$server_pid"; wait "$server_pid" || [ "$?" -eq 143 ]' EXIT
+          curl --fail --silent --show-error --retry 30 --retry-connrefused \
+            --retry-delay 1 --max-time 2 http://127.0.0.1:8080/index.html >/dev/null
           pa11y-ci --config pa11yci.json < /dev/null

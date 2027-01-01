@@ -82,7 +82,7 @@ The dashboard focuses on four key prediction timeframes:
 ├── quality.sh               # Quality gate (runs in CI)
 ├── setup-hooks.sh           # Installs the version-bump git hook
 ├── .github/workflows/       # CI workflows (lint, tests, security scans)
-├── helpers/                 # Local dev server (Deno + Bash)
+├── helpers/                 # Local dev server (Python + Bash)
 ├── scripts/pre-commit       # Auto-increments the patch version on docs changes
 ├── tests/                   # Python (test_*.py), Node.js and Deno test suites
 └── docs/                    # The published site (GitHub Pages root)
@@ -167,7 +167,13 @@ For local development with a one-line static server, run:
 helpers/server.sh
 ```
 
-(See `helpers/server.ts` for the Deno implementation used by the script.)
+The standard-library implementation is `helpers/server.py`. It binds to
+`127.0.0.1` (port 8000 by default), serves the `/`, `/docs/` and `/index.html`
+entry routes and disables caching for successful asset responses. Paths are
+normalised and symlinks resolved before checking containment under `docs/`.
+MIME types follow the normalised asset name, including allowed in-root symlinks.
+Server response, confinement and real-launcher checks live in `tests/test_server.py`
+and run through the Python unittest stage of the quality gate.
 
 ## Performance Metrics
 
@@ -291,19 +297,23 @@ what the deployed PWA ships, so that when a supply-chain advisory lands the
 team can answer "which version did we deploy?" with a lookup rather than a
 hand reconstruction (issue #111).
 
-`scripts/gen-sbom.ts` derives the SBOM from the two real dependency
+`scripts/gen-sbom.py` uses the Python standard library to derive the SBOM from the two real dependency
 surfaces:
 
 - the locked Deno tree in `deno.lock` (the `deno.land/std` modules that
-  back the dev server and tests), and
+  back the remaining TypeScript tests), and
 - the CDN-loaded browser libraries (Bootstrap, Chart.js and the date-fns
   adapter) referenced from `docs/index.html` and `docs/sw.js`, including
   their Subresource Integrity digests.
 
+Versioned scoped module URLs (such as `https://esm.sh/@scope/pkg@1.0.0/mod.js`)
+and jsDelivr/unpkg asset paths containing `@` retain the package name and version;
+for example, `widget@1.0.0/img/logo@2x.png` identifies `widget` version `1.0.0`.
+
 Generate it locally with:
 
 ```bash
-deno run --allow-read --allow-write scripts/gen-sbom.ts
+python3 -B scripts/gen-sbom.py
 ```
 
 The output `sbom.cdx.json` is a generated build artefact (git-ignored, not
@@ -314,13 +324,16 @@ publishes it via `actions/upload-artifact` (pinned to a commit SHA, with
 
 ```mermaid
 flowchart LR
-    Lock["deno.lock"] --> Gen["scripts/gen-sbom.ts"]
+    Lock["deno.lock"] --> Gen["scripts/gen-sbom.py"]
     Html["docs/index.html + docs/sw.js"] --> Gen
     Gen --> Sbom["sbom.cdx.json (CycloneDX)"]
     Sbom --> Artefact["CI upload-artifact"]
 ```
 
-Regression coverage lives in `tests/gen-sbom.test.ts` (generator logic)
+Required input reads, JSON parsing and output writes fail the command on error.
+Deno packages remain inventoried while Deno dependencies remain.
+
+Regression coverage lives in `tests/test_gen_sbom.py` (Python unittest, including CLI output)
 and `tests/sbom-workflow.test.js` (workflow wiring).
 
 ## Browser Compatibility
@@ -351,7 +364,7 @@ can be merged here. The gate is enforced by `renovate.json` at the
 repository root and covers:
 
 - GitHub Actions referenced from `.github/workflows/*.yml`
-- The Deno standard library imported from `helpers/server.ts`
+- The Deno standard library imported by `tests/*.test.ts`
 - CDN-loaded browser libraries referenced from `docs/index.html` and
   `docs/sw.js`
 

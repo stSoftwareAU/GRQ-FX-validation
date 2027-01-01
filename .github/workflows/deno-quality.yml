@@ -25,6 +25,8 @@ permissions:
 
 jobs:
   quality:
+    permissions:
+      contents: read
     name: Deno Lint, Format and Type Check
     runs-on: ubuntu-latest
     # Issue #39: deno lint/fmt/check over helpers/ + tests/*.ts finish
@@ -53,11 +55,10 @@ jobs:
       - name: deno fmt --check
         run: deno fmt --check
 
-      # The repo has no mod.ts entry point; helpers/server.ts and the
-      # Deno tests are the typecheckable surface. deno.json's lint/fmt
-      # include lists already scope to these paths.
+      # The remaining Deno tests are the typecheckable surface.
+      # deno.json's lint/fmt include lists already cover these paths.
       - name: deno check
-        run: deno check helpers/server.ts tests/*.test.ts
+        run: deno check tests/*.test.ts
 
       # Run tests with coverage and upload to Codecov (Issue #1636).
       # The codecov-action is a no-op when no test files are found.

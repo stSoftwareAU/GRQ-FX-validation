@@ -14,7 +14,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { branchMatchesFilters, loadWorkflow, workflowPath } from "./_workflow-yaml.js";
+import os from "node:os";
+import net from "node:net";
+import { spawnSync } from "node:child_process";
+import { branchMatchesFilters, loadWorkflow, parseYaml, workflowPath } from "./_workflow-yaml.js";
 
 const WORKFLOW = "accessibility.yml";
 const SHA_RE = /^[0-9a-f]{40}$/;
@@ -159,4 +162,108 @@ test("accessibility scan still runs on a Develop PR", () => {
     true,
     "pull_request.branches must still select 'Develop'",
   );
+});
+
+async function workflowFixture(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "accessibility-server-"));
+  t.after(() => fs.rmSync(root, { recursive: true }));
+  fs.mkdirSync(path.join(root, "helpers"));
+  fs.mkdirSync(path.join(root, "docs"));
+  fs.mkdirSync(path.join(root, "bin"));
+  fs.copyFileSync("helpers/server.py", path.join(root, "helpers/server.py"));
+  fs.writeFileSync(path.join(root, "docs/index.html"), "<h1>workflow fixture</h1>");
+  const listener = net.createServer();
+  await new Promise((resolve, reject) => {
+    listener.once("error", reject);
+    listener.listen(0, "127.0.0.1", resolve);
+  });
+  const port = listener.address().port;
+  await new Promise((resolve) => listener.close(resolve));
+  fs.writeFileSync(path.join(root, "pa11yci.json"), JSON.stringify({urls: [`http://127.0.0.1:${port}/index.html`]}));
+  // The browser scanner is outside this wiring test; this stub checks the live server it receives.
+  fs.writeFileSync(path.join(root, "bin/pa11y-ci"), `#!/usr/bin/env python3
+import json, sys, urllib.request
+assert sys.argv[1:] == ["--config", "pa11yci.json"]
+with open("pa11yci.json") as stream:
+    url = json.load(stream)["urls"][0]
+with urllib.request.urlopen(url, timeout=2) as response:
+    assert response.status == 200
+    assert response.headers["Content-Type"] == "text/html"
+    assert response.headers["Cache-Control"] == "no-cache, no-store, must-revalidate"
+    assert response.read() == b"<h1>workflow fixture</h1>"
+print("scanner received Python server content")
+`, {mode: 0o755});
+  return {root, port};
+}
+
+function runServeStep(wf, fixture) {
+  const step = wf.jobs.accessibility.steps.find((s) => s.name === "Serve docs and run accessibility checks");
+  assert.equal(typeof step?.run, "string", "missing serve-and-scan command");
+  return spawnSync("bash", ["-euo", "pipefail", "-c", step.run.replaceAll("8080", String(fixture.port))], {
+    cwd: fixture.root, encoding: "utf8", timeout: 15000,
+    env: {...process.env, PATH: `${path.join(fixture.root, "bin")}${path.delimiter}${process.env.PATH}`},
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+}
+
+function assertServeStep(wf, fixture) {
+  const result = runServeStep(wf, fixture);
+  assert.equal(result.status, 0, result.error?.message ?? result.stderr);
+  assert.ok(result.stdout.includes("scanner received Python server content"));
+}
+
+test("accessibility workflow serves Python content to the scanner", async (t) => {
+  assertServeStep(loadWorkflow(WORKFLOW), await workflowFixture(t));
+});
+
+test("accessibility server wiring accepts literal blocks and comments", async (t) => {
+  const run = steps().find((s) => s.name === "Serve docs and run accessibility checks").run;
+  const wf = parseYaml(`jobs:
+  accessibility:
+    steps:
+      # Start the server before scanning.
+      # YAML layout does not change the command.
+      - name: Serve docs and run accessibility checks
+        run: |
+${run.trimEnd().split("\n").map((line) => "          " + line).join("\n")}
+`);
+  assertServeStep(wf, await workflowFixture(t));
+});
+
+test("accessibility wiring rejects a retired or commented server command", async (t) => {
+  for (const replacement of ["python3 -B helpers/server.ts", "# python3 -B helpers/server.py"]) {
+    const fixture = await workflowFixture(t);
+    const wf = loadWorkflow(WORKFLOW);
+    const step = wf.jobs.accessibility.steps.find((s) => s.name === "Serve docs and run accessibility checks");
+    step.run = step.run.replace("python3 -B helpers/server.py", replacement).replace("--retry 30", "--retry 0");
+    assert.throws(() => assertServeStep(wf, fixture));
+  }
+});
+
+test("accessibility workflow propagates scanner failure and stops its server", async (t) => {
+  const fixture = await workflowFixture(t);
+  fs.appendFileSync(path.join(fixture.root, "bin/pa11y-ci"), "sys.exit(7)\n");
+  const result = runServeStep(loadWorkflow(WORKFLOW), fixture);
+  assert.equal(result.status, 7, result.stderr);
+  assert.ok(result.stdout.includes("scanner received Python server content"));
+  await assert.rejects(fetch(`http://127.0.0.1:${fixture.port}/index.html`));
+});
+
+function assertServerPaths(wf) {
+  const paths = wf.on.pull_request.paths;
+  for (const file of ["helpers/server.py", "helpers/server.sh"]) {
+    assert.ok(paths.includes(file), `server change must trigger accessibility: ${file}`);
+  }
+}
+
+test("accessibility runs when the Python server or launcher changes", () => {
+  assertServerPaths(loadWorkflow(WORKFLOW));
+});
+
+test("accessibility rejects missing server path filters", () => {
+  for (const file of ["helpers/server.py", "helpers/server.sh"]) {
+    const wf = loadWorkflow(WORKFLOW);
+    wf.on.pull_request.paths = wf.on.pull_request.paths.filter((path) => path !== file);
+    assert.throws(() => assertServerPaths(wf), /server change must trigger accessibility/);
+  }
 });
