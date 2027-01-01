@@ -63,6 +63,9 @@ def sri_to_hash(integrity: str) -> dict | None:
         # Like atob, accept unpadded base64 but reject malformed padding.
         if "=" not in digest:
             digest += "=" * (-len(digest) % 4)
+        # Python 3.10's validate lets surplus padding through.
+        if len(digest) % 4:
+            return None
         content = base64.b64decode(digest, validate=True).hex()
         return {"alg": algorithms[algorithm], "content": content}
     except (ValueError, binascii.Error):
