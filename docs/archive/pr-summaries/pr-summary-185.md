@@ -1,106 +1,66 @@
 ## Summary
 
-Move the server assertions to Python unittest, test the real launcher and remove
-the temporary TypeScript adapter. Stage 6 of six, stacked on PR #199. The complete
-sequence is PR #197 (SBOM logic), #198 (SBOM tests), #199 (server logic), then this
-PR (server tests); merge in that order before closing the parent issue.
+Replace the local TypeScript server with standard-library Python, update the
+launcher and accessibility workflow, and migrate server assertions to Python
+unittest. This merged PR includes both server implementation and test migration.
+The SBOM generator and its tests are already on the base branch.
 
 Part of #185
 
-## Spec
+- [x] Port the server and launcher to Python.
+- [x] Migrate server tests and retire the TypeScript server and bridge.
+- [x] Preserve base SBOM URL fixes, tests and documentation during the merge.
+- [ ] Verify the merged tree through the worker's checks and independent review.
 
-### Intent and Rationale
+## Design
 
-- Finish #184's logic-first, tests-second sequence while preserving the version
-  guard already delivered by #191/#192. This PR changes the runner, not server logic.
+`helpers/server.py::get_file_path` normalises the whole joined path before
+resolving symlinks and checking containment. Reads use the resolved target;
+`handle_request` chooses MIME from the requested asset name, preserving CSS
+aliases to extensionless in-root targets. The server binds to loopback and
+retains routes, cache headers and generic error bodies.
 
-### Essential Design Decisions
+`helpers/server.sh` starts Python with exec. Accessibility uses the same server,
+bounded curl retries and process cleanup, with server and launcher PR path
+filters. The workflow runs before merge rather than on post-merge pushes.
+README and CONTRIBUTING describe the Python server and test runner.
 
-- `tests/test_server.py` calls the real Python owner, starts its actual CLI and
-  runs the real Bash launcher from another directory. Assertions include raw HTTP
-  paths, so a client's URL normalisation cannot hide traversal test inputs.
-- `test_css_symlink_content_type_and_routes` asserts 200, exact bytes and text/css
-  for an allowed CSS symlink to an extensionless in-root target, preserving the
-  working Develop contract identified in the PR #189 review.
-- Retire the TypeScript server suite/adapter and their Deno subprocess/write
-  permissions. Repository-wide Deno tooling and remaining test dependencies stay.
+Deno tooling remains for the remaining TypeScript tests. The retired server
+needs neither a typecheck target nor subprocess/fixture-write permissions.
+The workflow validator retains the base's subprocess assertions and adds the
+server retirement checks; its subprocess rule has one shared owner.
 
-### Undiscoverable Facts
+## Evidence and Test Plan
 
-- Intent revalidation: unverified — reviewed Develop@902f55cba64c — since
-  2026-12-27T02:35:42Z (issue opened). Classification: partially superseded.
-  REST checks resolved all eight paths and INTENT.md: only 60c132a (#191
-  including #192) touched them; INTENT.md returned 404. Version guard/unittest
-  and ci.yml scope are met by that commit. This stack supplies the remainder.
-- #184: Move GRQ-FX-validation off Deno. #185: Move the version check, SBOM and
-  local server to Python. The earlier combined PR #189 remains closed; none of
-  its abandoned code was restored. No reviewer agents: explicit no-delegation instruction.
+- `tests/test_server.py` exercises path confinement, raw HTTP requests, response
+  bodies, cache headers, MIME types, the real CLI and Bash launcher. It retains
+  the original server contracts, including the CSS symlink behaviour, and covers
+  malformed paths, missing/parent/symlink escapes, invalid ports and bind errors.
+  The earlier branch summary recorded 24 passing cases before this merge;
+  that result is historical, not verification of the merged tree.
+- `tests/accessibility-workflow.test.js` exercises the actual serve-and-scan
+  shell block with a scanner stub, including failure propagation, cleanup,
+  comments/layout and required path filters. It does not run pa11y itself.
+- `tests/deno-quality-workflow.test.js` retains all base tests and assertions,
+  including rejection of scoped and broad subprocess grants, alongside the
+  server fixture-write and retired typecheck-target checks. No base test was
+  weakened, deleted or skipped.
+- `tests/deno-lock-integrity.test.js` removes the retired server from its import
+  inventory while retaining integrity assertions for the remaining Deno tests.
+- `tests/version-guard-workflow.test.js` retains the unchanged-version refusal,
+  valid bump and non-shell exemptions. Version 1.0.117 remains consistent across
+  the dashboard, asset queries, service-worker registration and cache names so
+  the server stack's release stamps do not roll back to the base's 1.0.115.
+- Base integration retains all `tests/test_gen_sbom.py` assertions and the
+  scoped-module and CDN asset-path fixes in `scripts/gen-sbom.py`. Their
+  reproduction against pre-fix Python revision `28a9914` and 24 passing SBOM
+  tests were recorded by the base summary; no new SBOM fix is claimed here.
+  Browser inventory/checksum assertions remain in that suite.
 
-## Evidence
+## Remaining work and risks
 
-CLI/test tooling only; HTML changes only release stamps. Server logic and SBOM
-logic remain unchanged from their separately tested port PRs. The original SBOM
-component comparison and original handler CSS-symlink comparison are recorded
-in PRs #197 and #199 respectively.
-
-```mermaid
-flowchart LR
-    Quality[quality.sh] --> Unit[Python unittest]
-    Unit --> Pure[Server path and response contracts]
-    Unit --> Process[Actual Python server]
-    Unit --> Launcher[Real server.sh]
-    Launcher --> Process
-    Process --> HTTP[Raw HTTP response assertions]
-```
-
-## Acceptance Criteria
-
-- **partial** — The existing tests for each pass against the Python. — evidence:
-  `tests/test_server.py`: 24 passed; `tests/test_gen_sbom.py`: 21 passed;
-  `tests/test_version_guard.py`: 22 passed. All ports and test migrations are
-  implemented in the four-PR stack. reason: CI not yet verified — remaining:
-  merge-verification-only. Earlier stack PRs also await merge; keep #185 open
-  until the complete sequence lands.
-- **met** — A pull request with no version change is still refused. — evidence:
-  `tests/version-guard-workflow.test.js::workflow command refuses an app-shell change without a bump`.
-- **met** — The browser part of the SBOM is unchanged. — evidence:
-  `tests/test_gen_sbom.py` retains checksums, component identities and ordering;
-  generator unchanged from PR #197's original-output parity check.
-
-## Standards Review
-
-Direct checks: all 15 transferred server cases remain protected; standard-library
-unittest, real production entry points, raw HTTP requests, isolated canonicalised
-temporary roots, bounded process cleanup and explicit staging. No independent review claimed.
-
-## Test Plan
-
-- `tests/test_server.py`: 24 passed. The original 11 server cases and the four
-  additions from PR #199 are retained in direct or wire tests. Stronger exact-body
-  assertions retain the original no-source/no-passwd leak checks. Coverage also
-  includes the real launcher, HEAD/other methods, MIME table, valid encoded assets,
-  non-path/backslash refusals, specific port errors and real bind-failure causes.
-  The initial 22-case migration passed before removing the bridge. The final
-  24 cases pass against that unchanged stage-5 owner; these pin existing contracts
-  rather than introduce new server logic.
-- Removed `tests/server-path-traversal.test.ts` and `tests/server-adapter.ts`
-  after migration. No supported behaviour assertion dropped.
-- `tests/deno-quality-workflow.test.js`: accepts the retired bridge and rejects
-  obsolete subprocess/write grants and the retired server typecheck target.
-  Existing workflow checks remain. These tests read the parsed workflow and
-  exercise both accepted head wiring and deliberately invalid fixtures.
-- Full `timeout 120 ./quality.sh < /dev/null` with CI unset: passed, 67 Python,
-  356 JavaScript and 44 TypeScript tests. Existing unchanged-version, valid-bump
-  and non-shell-exemption regressions passed. Deno lint/fmt, actionlint and diff
-  checks passed. No server implementation or dependency settings change here.
-
-## Merge verification
-
-Published checks at `d5262ce` passed: Deno quality/audit, SBOM, actionlint,
-Semgrep, dependency review, Gitleaks, Markdown lint and ShellCheck. CI/CD and
-accessibility target Develop/milestone branches, so those hosted jobs remain
-pending for the stacked PR until retargeting; local full quality passed.
-Independent review pending. Skipped: reviewer agents (explicit
-no-delegation instruction), actual pa11y browser audit (workflow wiring is covered
-by its scanner stub). Remaining implementation scope: none; the stack awaits
-review and ordered merges. No known local failure.
+The summary and PR description were refreshed against the staged diff from the
+base. Skipped this merge run: test suites, quality gate, browser/pa11y checks and
+independent review; merged-tree checks and the merge commit/push belong to the
+worker. Earlier reported results do not establish a passing merged revision.
+No known unresolved conflict remains.
