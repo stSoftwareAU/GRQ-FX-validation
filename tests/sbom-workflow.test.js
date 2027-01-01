@@ -123,8 +123,10 @@ function fixture(t) {
     "https://deno.land/x/widget@1.2.3/b.ts": "b",
   }}));
   fs.writeFileSync(path.join(root, "docs/index.js"), 'const VERSION = "9.9.8";');
-  fs.writeFileSync(path.join(root, "docs/index.html"),
-    '<script src="https://cdn.jsdelivr.net/npm/widget@2.0.0/a.js" integrity="sha256-YWJj"></script>');
+  fs.copyFileSync(
+    new URL("./fixtures/sbom/index.html", import.meta.url),
+    path.join(root, "docs/index.html"),
+  );
   fs.writeFileSync(path.join(root, "docs/sw.js"), '"https://cdn.jsdelivr.net/npm/widget@2.0.0/a.js"');
   return root;
 }
