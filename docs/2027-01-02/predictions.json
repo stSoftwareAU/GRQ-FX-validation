@@ -1,7 +1,7 @@
 {
   "date": "2027-01-02",
-  "timestamp": "2027-01-01T14:04:13.913Z",
-  "totalPredictions": 46,
+  "timestamp": "2027-01-01T14:04:14.821Z",
+  "totalPredictions": 47,
   "complete": false,
   "results": [
     {
@@ -1472,6 +1472,38 @@
           "days": 365,
           "predictedRate": 1.2391144388527644,
           "predictedChangePercent": -4.975886591045689
+        }
+      ],
+      "predictionDate": "2027-01-02T00:00:00.000Z"
+    },
+    {
+      "pair": "USDTHB",
+      "currentRate": 34.1,
+      "predictions": [
+        {
+          "days": 30,
+          "predictedRate": 34.09265076422716,
+          "predictedChangePercent": -0.0215520110640638
+        },
+        {
+          "days": 90,
+          "predictedRate": 30.975173695023837,
+          "predictedChangePercent": -9.163713504328932
+        },
+        {
+          "days": 180,
+          "predictedRate": 32.299314104270444,
+          "predictedChangePercent": -5.280603799793427
+        },
+        {
+          "days": 270,
+          "predictedRate": 29.32593946304963,
+          "predictedChangePercent": -14.000177527713694
+        },
+        {
+          "days": 365,
+          "predictedRate": 32.73339029492419,
+          "predictedChangePercent": -4.007653094063969
         }
       ],
       "predictionDate": "2027-01-02T00:00:00.000Z"
